@@ -2,8 +2,12 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   check:
@@ -11,8 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - name: install
-        run: uv sync
+      - run: uv sync
       - name: tests
         run: uv run python -m pytest -q
       - name: validate platform specs
