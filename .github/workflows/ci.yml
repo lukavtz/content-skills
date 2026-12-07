@@ -1,0 +1,21 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: install
+        run: uv sync --with pyyaml --with pytest
+      - name: validate skills
+        run: python tools/validate_skills.py skills
+      - name: validate platform specs
+        run: python tools/validate_specs.py
+      - name: tests
+        run: uv run --with pyyaml --with pytest python -m pytest -q
