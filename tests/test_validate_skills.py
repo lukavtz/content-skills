@@ -1,0 +1,192 @@
+"""Behaviour tests for tools/validate_skills.py. One rule per test."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import validate_skills as vs  # noqa: E402
+
+FIXTURES = ROOT / "tests" / "fixtures" / "skills"
+
+
+def body(heading: str = "# Test Skill", filler: int = 44, extra: tuple[str, ...] = ()) -> str:
+    lines = [heading, "", "The mechanism, stated as a cause."]
+    lines += list(extra)
+    lines += [f"Step {i:02d}: do the thing and stop at the criterion." for i in range(filler)]
+    return "\n".join(lines) + "\n"
+
+
+def make_skill(
+    root: Path,
+    dirname: str,
+    *,
+    name: str | None = None,
+    description: str = "Use when the operator needs a repeatable content loop.",
+    text_body: str | None = None,
+    frontmatter: str | None = None,
+) -> Path:
+    skill_dir = root / dirname
+    skill_dir.mkdir(parents=True)
+    if frontmatter is None:
+        fm = f"---\nname: {name or dirname}\ndescription: {description}\n---\n"
+    else:
+        fm = frontmatter
+    (skill_dir / "SKILL.md").write_text(fm + "\n" + (text_body if text_body is not None else body()), encoding="utf-8")
+    return skill_dir
+
+
+def findings_for(skill_dir: Path) -> list[vs.Finding]:
+    return vs.validate_document(skill_dir / "SKILL.md")
+
+
+def only(findings: list[vs.Finding], code: str) -> vs.Finding:
+    matches = [f for f in findings if f.code == code]
+    assert len(matches) == 1, f"expected exactly one {code}, got {findings}"
+    return matches[0]
+
+
+def test_valid_fixture_skill_is_clean() -> None:
+    assert vs.validate_document(FIXTURES / "valid-skill" / "SKILL.md") == []
+
+
+def test_empty_tree_is_clean(tmp_path: Path) -> None:
+    (tmp_path / "skills").mkdir()
+    assert vs.validate_tree(tmp_path / "skills") == []
+
+
+def test_fm_parse_apostrophe(tmp_path: Path) -> None:
+    broken = "---\nname: broken\ndescription: 'It's a skill that never loads.'\n---\n"
+    skill_dir = make_skill(tmp_path, "broken", frontmatter=broken)
+    with pytest.raises(ValueError):
+        vs.load_document(skill_dir / "SKILL.md")
+    finding = only(findings_for(skill_dir), "FM_PARSE")
+    assert finding.path.endswith("broken/SKILL.md")
+
+
+def test_fm_name_mismatch(tmp_path: Path) -> None:
+    skill_dir = make_skill(tmp_path, "actual-dir", name="another-name")
+    finding = only(findings_for(skill_dir), "FM_NAME_MISMATCH")
+    assert finding.path.endswith("actual-dir/SKILL.md")
+
+
+@pytest.mark.parametrize("bad_name", ["Upper-Case", "-leading", "a" * 65])
+def test_fm_name_pattern(tmp_path: Path, bad_name: str) -> None:
+    skill_dir = make_skill(tmp_path, "pattern-dir", name=bad_name)
+    finding = only(findings_for(skill_dir), "FM_NAME_PATTERN")
+    assert finding.path.endswith("pattern-dir/SKILL.md")
+
+
+def test_fm_desc_missing(tmp_path: Path) -> None:
+    frontmatter = "---\nname: no-desc\n---\n"
+    skill_dir = make_skill(tmp_path, "no-desc", frontmatter=frontmatter)
+    finding = only(findings_for(skill_dir), "FM_DESC_MISSING")
+    assert finding.path.endswith("no-desc/SKILL.md")
+
+
+def test_fm_desc_long(tmp_path: Path) -> None:
+    skill_dir = make_skill(tmp_path, "long-desc", description="x" * 1025)
+    finding = only(findings_for(skill_dir), "FM_DESC_LONG")
+    assert finding.path.endswith("long-desc/SKILL.md")
+
+
+def test_no_h1(tmp_path: Path) -> None:
+    skill_dir = make_skill(tmp_path, "no-h1", text_body=body(heading="## Only a level two"))
+    finding = only(findings_for(skill_dir), "NO_H1")
+    assert finding.path.endswith("no-h1/SKILL.md")
+
+
+def test_body_too_short(tmp_path: Path) -> None:
+    skill_dir = make_skill(tmp_path, "short-body", text_body=body(filler=10))
+    finding = only(findings_for(skill_dir), "BODY_TOO_SHORT")
+    assert finding.path.endswith("short-body/SKILL.md")
+
+
+def test_dangling_ref(tmp_path: Path) -> None:
+    text = body(extra=("Read `references/missing.md` first.",))
+    skill_dir = make_skill(tmp_path, "dangling", text_body=text)
+    finding = only(findings_for(skill_dir), "DANGLING_REF")
+    assert finding.path.endswith("dangling/SKILL.md")
+    assert "references/missing.md" in finding.message
+
+
+@pytest.mark.parametrize("banned", ["TODO", "TBD", "lorem", "guaranteed", "secret algorithm", "viral hack"])
+def test_banned_pattern(tmp_path: Path, banned: str) -> None:
+    skill_dir = make_skill(tmp_path, "banned", text_body=body(extra=(f"This is {banned}.",)))
+    finding = only(findings_for(skill_dir), "BANNED_PATTERN")
+    assert finding.path.endswith("banned/SKILL.md")
+
+
+def test_no_references_section(tmp_path: Path) -> None:
+    skill_dir = make_skill(
+        tmp_path,
+        "no-section",
+        text_body=body(extra=("Read `references/branch.md` when branching.",)),
+    )
+    (skill_dir / "references").mkdir()
+    (skill_dir / "references" / "branch.md").write_text("# Branch\n", encoding="utf-8")
+    finding = only(findings_for(skill_dir), "NO_REFERENCES_SECTION")
+    assert finding.path.endswith("no-section/SKILL.md")
+
+
+def test_unreferenced_file(tmp_path: Path) -> None:
+    skill_dir = make_skill(
+        tmp_path,
+        "orphan-file",
+        text_body=body(extra=("## References", "", "- `references/used.md` — when using.",)),
+    )
+    (skill_dir / "references").mkdir()
+    (skill_dir / "references" / "used.md").write_text("# Used\n", encoding="utf-8")
+    (skill_dir / "references" / "orphan.md").write_text("# Orphan\n", encoding="utf-8")
+    finding = only(findings_for(skill_dir), "UNREFERENCED_FILE")
+    assert finding.path.endswith("orphan-file/SKILL.md")
+    assert "orphan.md" in finding.message
+
+
+def test_validate_tree_fixture_codes_and_paths() -> None:
+    findings = vs.validate_tree(FIXTURES)
+    codes = {(f.path, f.code) for f in findings}
+    assert codes == {
+        ("broken-frontmatter/SKILL.md", "FM_PARSE"),
+        ("dangling-ref/SKILL.md", "DANGLING_REF"),
+    }
+    assert findings == sorted(findings, key=lambda f: (f.path, f.code))
+
+
+def test_cli_clean_empty_root(tmp_path: Path, capsys) -> None:
+    (tmp_path / "skills").mkdir()
+    assert vs.main([str(tmp_path / "skills")]) == 0
+    assert capsys.readouterr().out == ""
+
+
+def test_cli_findings_sorted_exit_1(capsys) -> None:
+    assert vs.main([str(FIXTURES)]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    assert lines == sorted(lines)
+    assert all(": " in line and line.count(": ") >= 2 for line in lines)
+    assert any(line.startswith("broken-frontmatter/SKILL.md: FM_PARSE: ") for line in lines)
+
+
+def test_cli_json(capsys) -> None:
+    assert vs.main([str(FIXTURES), "--json"]) == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert {item["code"] for item in payload} == {"FM_PARSE", "DANGLING_REF"}
+    assert payload == sorted(payload, key=lambda item: (item["path"], item["code"]))
+
+
+def test_cli_missing_yaml_exit_3(tmp_path: Path, monkeypatch, capsys) -> None:
+    (tmp_path / "skills").mkdir()
+    monkeypatch.setattr(vs, "yaml", None)
+    assert vs.main([str(tmp_path / "skills")]) == 3
+    assert "pip install pyyaml" in capsys.readouterr().err
+
+
+def test_loads_strict_records_parse_failure() -> None:
+    vs.validate_tree(FIXTURES)
+    assert any(f.code == "FM_PARSE" for f in vs.LOADS_STRICT)
