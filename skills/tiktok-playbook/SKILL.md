@@ -62,7 +62,7 @@ filmed.
 ## Decisions this skill makes
 
 Seven calls, each with the option evidence supports and the cost it accepts. When two options
-score close, read `references/decision-table.md` for the per-option case and its falsifier.
+score close, `references/decision-table.md` has the per-option case and its falsifier.
 
 | Decision | The options | What the evidence picks | What you give up |
 |---|---|---|---|
@@ -82,11 +82,10 @@ median views run 1,000 at 15–30 s and 11,136 at 120–180 s — M,
 docs/research/tiktok.md#2-video-length-vs-completion. No A/B test is published and TikTok never
 says length is boosted — also §8, docs/research/tiktok.md#8-what-is-not-evidenced. The defensible
 rule: **length is not penalised if retention holds, and total watch time rewards length only while
-completion stays acceptable** — a trade to measure per channel, not a platform rule.
-
-So choose runtime from debts, not from a target: sum the beat sheet's rows, and if the result lands
-in a bucket the measured curve calls weak, move it to a beat boundary in a stronger one. Never pad
-seconds into a beat that has no debt.
+completion stays acceptable** — a trade to measure per channel, not a platform rule. Choose runtime
+from debts, not from a target: sum the beat sheet's rows, and if the result lands in a bucket the
+measured curve calls weak, move it to a beat boundary in a stronger one. Never pad seconds into a
+beat that has no debt.
 
 The folklore to refuse: **"seven seconds is best."** Nothing in the research supports a 7-second
 optimum; the shortest measured bucket is 15–30 s and it is not the one with the most median views

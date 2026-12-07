@@ -60,7 +60,7 @@ sensational headlines also lower source credibility, most for sources starting l
 **A hook is a promise the body must pay.** YouTube says a strong first 30 seconds "could mean … the content in the
 first 30 seconds matched the viewer's expectation of the video's thumbnail and title"
 ([Key moments](https://support.google.com/youtube/answer/9314415)). Hook and packaging are one contract; the body
-is the settlement. Over-promise and the curve turns a good opening into a worse video than no hook at all.
+is the settlement. Over-promise and a strong opening still ships a weak video.
 
 ## 3. Retention structure
 
@@ -73,7 +73,7 @@ curve and same-length uploads before calling a drop a finding.
 
 **The mid-content dip** (practitioner, labelled): a second drop where setup has ended and payoff has not arrived
 ([TubeAnalytics](https://www.tubeanalytics.net/blog/youtube-retention-curve-analysis-guide),
-[ByteCap](https://www.bytecap.io/blog/optimal-short-form-video-length-retention-analysis)). The caveat is the same: a dip
+[ByteCap](https://www.bytecap.io/blog/optimal-short-form-video-length-retention-analysis)). The caveat: a dip
 "does not establish why people left" ([Loopdesk](https://loopdesk.ai/blog/audience-retention-and-the-retention-cliff))
 — a question, not a diagnosis.
 
@@ -123,12 +123,12 @@ while **median** views stayed near 500 and p90 rose 3,722 → 14,401
 You only need one post to pop off. Posting more just increases your odds." Volume is sampling; 5 → 10 adds 12
 points, not 17. Caveat: Buffer's own SMB-skewed customers.
 
-**Volume without quality does not pay.** Metricool's 317M-post study finds brands posting "a third more videos on
-TikTok, yet ended up with fewer monthly views" ([Metricool](https://metricool.com/social-media-study/)).
+**Volume without quality does not pay.** Metricool's 317M-post study finds brands posting "a third more videos on TikTok,
+yet … fewer monthly views" ([Metricool](https://metricool.com/social-media-study/)).
 
-**Long-form is a different loop.** Buffer's YouTube guidance is weekly; its cited study found "three times a week
-or five times a day didn't significantly increase engagement compared to once weekly"
-([Buffer](https://buffer.com/resources/social-media-frequency-guide/)). Search-tail formats avoid feed cadence.
+**Long-form is a different loop.** Buffer's YouTube guidance is weekly; its cited study found "three times a week or
+five times a day didn't significantly increase engagement" ([Buffer](https://buffer.com/resources/social-media-frequency-guide/)).
+Search-tail formats avoid feed cadence.
 
 **Account age and "the first 30 posts."** No platform publishes an account-age effect and none of these datasets
 isolates one; what shows up is format mastery plus a heavy tail, both mimicking "the account got better". The

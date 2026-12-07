@@ -108,6 +108,18 @@ def test_body_too_short(tmp_path: Path) -> None:
     assert finding.path.endswith("short-body/SKILL.md")
 
 
+def test_body_too_long(tmp_path: Path) -> None:
+    skill_dir = make_skill(tmp_path, "long-body", text_body=body(filler=210))
+    finding = only(findings_for(skill_dir), "BODY_TOO_LONG")
+    assert finding.path.endswith("long-body/SKILL.md")
+    assert "limit 200" in finding.message
+
+
+def test_body_at_exactly_the_limit_passes(tmp_path: Path) -> None:
+    text = body(filler=vs.MAX_BODY_LINES - 4)
+    assert findings_for(make_skill(tmp_path, "limit-body", text_body=text)) == []
+
+
 def test_dangling_ref(tmp_path: Path) -> None:
     text = body(extra=("Read `references/missing.md` first.",))
     skill_dir = make_skill(tmp_path, "dangling", text_body=text)

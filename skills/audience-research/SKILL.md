@@ -21,14 +21,13 @@ The operator's picture of their audience is wrong in one specific, checkable way
 audience they want, not the one that comments. Wanted-audience is built from aspiration — the
 people who should care, the problem as the operator would phrase it, the objection as the operator
 imagines it. The audience that exists has already typed its own version, in the comment thread, in
-a DM, in a search box, and those typed sentences disagree with the aspiration in ways that are
-visible and citable. So this skill does not build a persona. It starts from artifacts that already
-exist, extracts what people literally wrote, and hands two things forward: a brief with fields a
-writer can act on, and a bank of quotes that survive comparison with their source.
+a DM, in a search box, and those sentences disagree with the aspiration in ways that are visible
+and citable. So this skill does not build a persona. It starts from artifacts that already exist,
+extracts what people literally wrote, and hands forward two things: a brief with fields a writer
+can act on, and a bank of quotes that survive comparison with their source.
 
-That is the whole mechanism. Insight is not the product; transcription discipline is. A researcher
-who remembers the gist of the comments they read produces the same fantasy the operator started
-with.
+Insight is not the product; transcription discipline is. A researcher who remembers the gist of
+the comments they read produces the same fantasy the operator started with.
 
 ## When this fires
 
@@ -55,9 +54,9 @@ lives with the publishing gate: `skills/publishing-ops/references/untrusted-cont
 
 ## Sources of real language
 
-Ranked by how much a person had to mean what they typed. The top of the list is expensive per
-item and nearly impossible to fake; the bottom is cheap, large, and shaped by the interface that
-produced it. Read down the list only as far as the question requires.
+Ranked by how much a person had to mean what they typed: the top is expensive per item and nearly
+impossible to fake, the bottom is cheap, large, and shaped by the interface. Read down only as far
+as the question requires.
 
 | Rank | Artifact | Tells you | Cannot tell you |
 |---|---|---|---|
@@ -169,35 +168,15 @@ uses, with different rules:
   The question is data about what to address, not text to copy.
 
 A paraphrase is not a weaker quote; it is a different claim. "People struggle with onboarding"
-attributed to nothing is an assertion. "I gave up at the third screen" with an ID is evidence. If
-a span cannot be quoted without distorting it, do not use it — write the claim from another span or
-drop the claim. Every span that reaches a draft passes the checks in
-`references/verbatim-rules.md` before the draft is shown to a human.
+attributed to nothing is an assertion. "I gave up at the third screen" with an ID is evidence. If a
+span cannot be quoted without distorting it, write the claim from another span or drop it. Every
+span that reaches a draft passes the checks in `references/verbatim-rules.md` first.
 
 ## Sample-size honesty
 
-A page of comments supports a phrase list. It does not support a distribution. Read the count
-before writing a sentence about it.
-
-The floor is two distinct authors, and the reasoning is the pack's existing one for any comparison:
-an arm below two units cannot be read at all (`docs/research/growth-loops.md#6-measurement-discipline`).
-Applied to comments, that means two handles, not two comments by the same handle — one author is
-one person's fixation, and a fixation is not a finding.
-
-The buckets below are this skill's stopping rule, chosen so a pain that reaches an angle came from
-more than one person and more than one thread. They are decision thresholds, not measured
-constants, and they imply no percentage. No bucket licenses a number about the audience.
-
-| Artifacts read | You may conclude | You may not conclude |
-|---|---|---|
-| 1 to 5 | this phrase exists; this person has this problem | that the phrase is common, or that this problem is the channel's main one |
-| 6 to 20 | a phrase used by two or more distinct authors is repeated; the top questions are the ones asked here | any ranking of pains, any share of the audience, any claim about people who did not comment |
-| 20 to 50 | the same pain appearing across two surfaces is the channel's operating assumption | that a change in the comment mix reflects a change in the audience; commenters self-select, and a new video brings a new room |
-| Above 50 | frequency labels are stable enough to justify an angle | that the silent viewers share the commenters' view — the loudest room is still one room |
-
-Two rules survive every count. A single author repeating themselves is still one author. And the
-comment section measures the people who comment; a claim about all viewers needs a second surface,
-never a bigger number from the same one.
+What a set of artifacts can and cannot support, by size — and the two rules that survive every
+count (one author repeating is one author; a claim about all viewers needs a second surface, not
+a bigger number from the same one) — are in `references/sample-size.md`.
 
 ## Failure modes
 
@@ -216,3 +195,5 @@ never a bigger number from the same one.
 
 - `references/audience-brief-template.md` — copy and fill when producing the brief (step 9).
 - `references/verbatim-rules.md` — open before any span is stored or quoted in a draft.
+- `references/sample-size.md` — read before concluding anything from a harvested set: what each
+  size can support, and the rules that hold at every count.

@@ -8,7 +8,7 @@ skill while siblings keep pointing at it. Every rule below is a check with
 a code, so a violation names itself instead of disappearing.
 
 Rules: FM_PARSE, FM_NAME_MISMATCH, FM_NAME_PATTERN, FM_DESC_MISSING,
-FM_DESC_LONG, NO_H1, BODY_TOO_SHORT, DANGLING_REF, ANCHOR_MISSING, BANNED_PATTERN,
+FM_DESC_LONG, NO_H1, BODY_TOO_SHORT, BODY_TOO_LONG, DANGLING_REF, ANCHOR_MISSING, BANNED_PATTERN,
 NO_REFERENCES_SECTION, UNREFERENCED_FILE.
 
 Path tokens resolve relative to the SKILL.md's own directory, then relative
@@ -42,6 +42,7 @@ NAME_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 MAX_NAME = 64
 MAX_DESC = 1024
 MIN_BODY_LINES = 40
+MAX_BODY_LINES = 200
 H1 = re.compile(r"^# \S", re.M)
 REFERENCES_HEADING = re.compile(r"^##\s+References\b", re.M | re.I)
 BANNED = re.compile(
@@ -190,6 +191,10 @@ def _check(skill_dir: Path, frontmatter: dict, body: str, path: str) -> list[Fin
     non_blank = sum(1 for line in body.splitlines() if line.strip())
     if non_blank < MIN_BODY_LINES:
         add("BODY_TOO_SHORT", f"body has {non_blank} non-blank lines, minimum {MIN_BODY_LINES}")
+
+    body_lines = len(body.splitlines())
+    if body_lines > MAX_BODY_LINES:
+        add("BODY_TOO_LONG", f"body has {body_lines} lines, limit {MAX_BODY_LINES}")
 
     for ref in _references(body):
         file_part, fragment = _split_ref(ref)

@@ -15,7 +15,7 @@ short`, which is where `platforms.youtube.formats.short.limits.title` = 100 char
 same cap YouTube applies to a long-form title (`data/platform-specs.json` note on that record).
 Description is `platforms.youtube.formats.long.limits.description` = 5,000.
 Thumbnail has no key in `data/platform-specs.json`; its dimensions are in
-docs/research/youtube.md#3-packaging and are checked by hand at step 4.
+docs/research/youtube.md#3-packaging and are checked by hand in step 2.
 
 ## Long-form worksheet
 
