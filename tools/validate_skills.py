@@ -11,7 +11,9 @@ Rules: FM_PARSE, FM_NAME_MISMATCH, FM_NAME_PATTERN, FM_DESC_MISSING,
 FM_DESC_LONG, NO_H1, BODY_TOO_SHORT, DANGLING_REF, BANNED_PATTERN,
 NO_REFERENCES_SECTION, UNREFERENCED_FILE.
 
-Path checks resolve relative to the SKILL.md's own directory. Line counts
+Path tokens resolve relative to the SKILL.md's own directory, then relative
+to the repository root (the parent of the ``skills/`` root being validated),
+except ``references/...`` and ``../...`` which are skill-local by definition. Line counts
 are non-blank lines of the body (everything after the closing ``---``).
 Stdlib plus PyYAML; when PyYAML is missing the module still imports and the
 CLI exits 3 with an install hint.
@@ -108,6 +110,24 @@ def _references(body: str) -> list[str]:
     return found
 
 
+def _resolves(skill_dir: Path, token: str) -> bool:
+    """A token resolves beside the skill, or at the repository root.
+
+    ``references/...`` is skill-local by definition (the Agent Skills
+    disclosure rule), so it never falls back; neither does a bare
+    ``./``-normalised sibling path that the skill itself should own.
+    ``docs/research/...`` and ``../../data/...`` are written from the repo.
+    """
+    token = token.lstrip("./") if token.startswith("./") else token
+    if token.startswith("../"):
+        return (skill_dir / token).exists()
+    if (skill_dir / token).exists():
+        return True
+    if token.startswith("references/"):
+        return False
+    return (skill_dir.parent.parent / token).exists()
+
+
 def _reference_files(skill_dir: Path) -> list[str]:
     ref_dir = skill_dir / "references"
     if not ref_dir.is_dir():
@@ -144,8 +164,8 @@ def _check(skill_dir: Path, frontmatter: dict, body: str, path: str) -> list[Fin
         add("BODY_TOO_SHORT", f"body has {non_blank} non-blank lines, minimum {MIN_BODY_LINES}")
 
     for ref in _references(body):
-        if not (skill_dir / ref).exists():
-            add("DANGLING_REF", f"{ref} does not exist relative to {skill_dir.name}/")
+        if not _resolves(skill_dir, ref):
+            add("DANGLING_REF", f"{ref} does not exist")
 
     banned = sorted({m.group(0).lower() for m in BANNED.finditer(body)})
     if banned:

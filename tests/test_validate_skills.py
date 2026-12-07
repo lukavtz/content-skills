@@ -149,6 +149,26 @@ def test_unreferenced_file(tmp_path: Path) -> None:
     assert "orphan.md" in finding.message
 
 
+REPO_ROOT_CHECK = ROOT / "tests" / "fixtures" / "repo-root-check" / "skills"
+
+
+def test_repo_root_path_resolves_from_skill_dir_or_tree_parent() -> None:
+    assert vs.validate_document(REPO_ROOT_CHECK / "repo-resolvable" / "SKILL.md") == []
+
+
+def test_repo_root_path_missing_still_dangles() -> None:
+    findings = vs.validate_document(REPO_ROOT_CHECK / "repo-missing" / "SKILL.md")
+    finding = only(findings, "DANGLING_REF")
+    assert "docs/research/missing.md" in finding.message
+
+
+def test_skill_local_reference_does_not_fall_back() -> None:
+    findings = vs.validate_document(REPO_ROOT_CHECK / "skill-local-missing" / "SKILL.md")
+    finding = only(findings, "DANGLING_REF")
+    assert "references/nope.md" in finding.message
+    assert "does not exist" in finding.message
+
+
 def test_validate_tree_fixture_codes_and_paths() -> None:
     findings = vs.validate_tree(FIXTURES)
     codes = {(f.path, f.code) for f in findings}

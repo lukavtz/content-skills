@@ -12,10 +12,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - name: install
-        run: uv sync --with pyyaml --with pytest
-      - name: validate skills
-        run: python tools/validate_skills.py skills
-      - name: validate platform specs
-        run: python tools/validate_specs.py
+        run: uv sync
       - name: tests
-        run: uv run --with pyyaml --with pytest python -m pytest -q
+        run: uv run python -m pytest -q
+      - name: validate platform specs
+        run: uv run python tools/validate_specs.py
+      - name: validate skills
+        run: uv run python tools/validate_skills.py skills
