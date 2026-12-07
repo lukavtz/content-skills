@@ -8,12 +8,14 @@ skill while siblings keep pointing at it. Every rule below is a check with
 a code, so a violation names itself instead of disappearing.
 
 Rules: FM_PARSE, FM_NAME_MISMATCH, FM_NAME_PATTERN, FM_DESC_MISSING,
-FM_DESC_LONG, NO_H1, BODY_TOO_SHORT, DANGLING_REF, BANNED_PATTERN,
+FM_DESC_LONG, NO_H1, BODY_TOO_SHORT, DANGLING_REF, ANCHOR_MISSING, BANNED_PATTERN,
 NO_REFERENCES_SECTION, UNREFERENCED_FILE.
 
 Path tokens resolve relative to the SKILL.md's own directory, then relative
 to the repository root (the parent of the ``skills/`` root being validated),
-except ``references/...`` and ``../...`` which are skill-local by definition. Line counts
+except ``references/...`` and ``../...`` which are skill-local by definition.
+A trailing ``#fragment`` is split off before resolution; on a ``.md`` file the
+fragment must match a GitHub heading slug, else ANCHOR_MISSING. Line counts
 are non-blank lines of the body (everything after the closing ``---``).
 Stdlib plus PyYAML; when PyYAML is missing the module still imports and the
 CLI exits 3 with an install hint.
@@ -46,6 +48,8 @@ BANNED = re.compile(
     r"TODO|TBD|lorem|guaranteed|secret algorithm|viral hack",
     re.I,
 )
+HEADING = re.compile(r"^#{1,6}[ \t]+(.+?)[ \t]*#*[ \t]*$", re.M)
+NON_SLUG = re.compile(r"[^a-z0-9\-_ ]")
 BACKTICK = re.compile(r"`([^`\n]+)`")
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 
@@ -107,10 +111,31 @@ def _references(body: str) -> list[str]:
         if "/" not in token and not token.startswith("."):
             continue
         found.append(token)
-    return found
+    return list(dict.fromkeys(found))
 
 
-def _resolves(skill_dir: Path, token: str) -> bool:
+def _slug(heading: str) -> str:
+    """GitHub heading slug: lowercase, punctuation dropped, spaces to hyphens."""
+    return NON_SLUG.sub("", heading.strip().lower()).replace(" ", "-")
+
+
+def _slugs(path: Path) -> set[str]:
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:  # pragma: no cover - unreadable file
+        return set()
+    return {_slug(m.group(1)) for m in HEADING.finditer(text)}
+
+
+def _split_ref(token: str) -> tuple[str, str | None]:
+    """Split ``path#fragment``; fragment is ``""`` when the anchor is empty."""
+    if "#" not in token:
+        return token, None
+    path, _, fragment = token.partition("#")
+    return path, fragment
+
+
+def _locate(skill_dir: Path, token: str) -> Path | None:
     """A token resolves beside the skill, or at the repository root.
 
     ``references/...`` is skill-local by definition (the Agent Skills
@@ -120,12 +145,15 @@ def _resolves(skill_dir: Path, token: str) -> bool:
     """
     token = token.lstrip("./") if token.startswith("./") else token
     if token.startswith("../"):
-        return (skill_dir / token).exists()
-    if (skill_dir / token).exists():
-        return True
+        candidate = skill_dir / token
+        return candidate if candidate.exists() else None
+    candidate = skill_dir / token
+    if candidate.exists():
+        return candidate
     if token.startswith("references/"):
-        return False
-    return (skill_dir.parent.parent / token).exists()
+        return None
+    candidate = skill_dir.parent.parent / token
+    return candidate if candidate.exists() else None
 
 
 def _reference_files(skill_dir: Path) -> list[str]:
@@ -164,8 +192,16 @@ def _check(skill_dir: Path, frontmatter: dict, body: str, path: str) -> list[Fin
         add("BODY_TOO_SHORT", f"body has {non_blank} non-blank lines, minimum {MIN_BODY_LINES}")
 
     for ref in _references(body):
-        if not _resolves(skill_dir, ref):
+        file_part, fragment = _split_ref(ref)
+        if fragment == "":
+            add("DANGLING_REF", f"{ref} has an empty anchor")
+            continue
+        target = _locate(skill_dir, file_part)
+        if target is None:
             add("DANGLING_REF", f"{ref} does not exist")
+            continue
+        if fragment is not None and file_part.endswith(".md") and fragment.lower() not in _slugs(target):
+            add("ANCHOR_MISSING", f"{file_part} has no heading for #{fragment}")
 
     banned = sorted({m.group(0).lower() for m in BANNED.finditer(body)})
     if banned:

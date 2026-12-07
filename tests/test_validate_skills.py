@@ -169,6 +169,38 @@ def test_skill_local_reference_does_not_fall_back() -> None:
     assert "does not exist" in finding.message
 
 
+def test_anchor_on_real_heading_is_clean() -> None:
+    assert vs.validate_document(REPO_ROOT_CHECK / "anchor-ok" / "SKILL.md") == []
+
+
+def test_anchor_missing_heading() -> None:
+    findings = vs.validate_document(REPO_ROOT_CHECK / "anchor-missing" / "SKILL.md")
+    finding = only(findings, "ANCHOR_MISSING")
+    assert "docs/research/foo.md" in finding.message
+    assert "#no-such-section" in finding.message
+
+
+def test_anchor_empty_is_dangling() -> None:
+    findings = vs.validate_document(REPO_ROOT_CHECK / "anchor-empty" / "SKILL.md")
+    finding = only(findings, "DANGLING_REF")
+    assert "docs/research/foo.md#" in finding.message
+    assert not [f for f in findings if f.code == "ANCHOR_MISSING"]
+
+
+def test_anchor_on_missing_file_is_dangling() -> None:
+    findings = vs.validate_document(REPO_ROOT_CHECK / "anchor-missing-file" / "SKILL.md")
+    finding = only(findings, "DANGLING_REF")
+    assert "docs/research/missing.md" in finding.message
+    assert not [f for f in findings if f.code == "ANCHOR_MISSING"]
+
+
+def test_anchor_rule_also_applies_beside_the_skill() -> None:
+    findings = vs.validate_document(REPO_ROOT_CHECK / "anchor-skill-local" / "SKILL.md")
+    finding = only(findings, "ANCHOR_MISSING")
+    assert "references/x.md" in finding.message
+    assert "#y" in finding.message
+
+
 def test_validate_tree_fixture_codes_and_paths() -> None:
     findings = vs.validate_tree(FIXTURES)
     codes = {(f.path, f.code) for f in findings}

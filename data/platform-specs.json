@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-07",
+  "platforms": {
+    "telegram": {
+      "display_name": "Telegram",
+      "limits": {
+        "post_text": {
+          "value": 4096,
+          "unit": "characters",
+          "source": [
+            "https://core.telegram.org/bots/api/methods/sendmessage"
+          ],
+          "verified": "2026-12-07",
+          "note": "One message body. Community trackers also report 8,192 for Premium accounts; the documented Bot API cap is 4,096."
+        }
+      },
+      "formats": {
+        "post": {
+          "limits": {
+            "post_text": {
+              "value": 4096,
+              "unit": "characters",
+              "source": [
+                "https://core.telegram.org/bots/api/methods/sendmessage"
+              ],
+              "verified": "2026-12-07"
+            }
+          },
+          "notes": "A channel post sent as one message."
+        },
+        "caption": {
+          "limits": {
+            "caption": {
+              "value": 1024,
+              "unit": "characters",
+              "source": [
+                "https://core.telegram.org/bots/api/methods/sendphoto"
+              ],
+              "verified": "2026-12-07"
+            }
+          },
+          "notes": "Caption attached to a photo, video or document. It is a tighter cap than a text post, so a draft that will ship as media caption must be checked with --format caption."
+        }
+      }
+    },
+    "tiktok": {
+      "display_name": "TikTok",
+      "limits": {
+        "caption": {
+          "value": 2200,
+          "unit": "characters",
+          "source": [
+            "https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post"
+          ],
+          "verified": "2026-12-07",
+          "note": "Content Posting API counts UTF-16 runes, so an emoji or an astral character costs 2 there and 1 in this code-point check. An in-app cap of 4,000 is widely reported but no TikTok page states it."
+        },
+        "hashtags": {
+          "value": 5,
+          "unit": "count",
+          "source": [
+            "https://www.planoly.com/blog/tiktok-5-hashtag-limit",
+            "https://buffer.com/resources/tiktok-hashtags-data/",
+            "docs/research/tiktok.md#4-concrete-limits"
+          ],
+          "verified": "2026-12-07",
+          "note": "In-app cap reported by two third-party sources since mid-2025; the developer API does not enforce it. Practitioner evidence, not a TikTok statement."
+        },
+        "video_seconds": {
+          "value": 3600,
+          "unit": "seconds",
+          "source": [
+            "https://www.tiktok.com/support/faq_detail?id=7581821547946580492"
+          ],
+          "verified": "2026-12-07",
+          "note": "Uploaded file. The in-app camera records up to 600 seconds; API publishing caps most integrations at 180 seconds."
+        }
+      },
+      "formats": {
+        "video": {
+          "limits": {
+            "caption": {
+              "value": 2200,
+              "unit": "characters",
+              "source": [
+                "https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post"
+              ],
+              "verified": "2026-12-07"
+            }
+          },
+          "notes": "Video caption, hashtags and mentions included."
+        },
+        "carousel": {
+          "limits": {
+            "title": {
+              "value": 90,
+              "unit": "characters",
+              "source": [
+                "https://developers.tiktok.com/docs/en/content-posting-api-reference-photo-post"
+              ],
+              "verified": "2026-12-07"
+            },
+            "description": {
+              "value": 4000,
+              "unit": "characters",
+              "source": [
+                "https://developers.tiktok.com/docs/en/content-posting-api-reference-photo-post"
+              ],
+              "verified": "2026-12-07"
+            }
+          },
+          "notes": "Photo post: title 90, description 4,000, up to 35 images."
+        }
+      }
+    },
+    "youtube": {
+      "display_name": "YouTube",
+      "limits": {
+        "description": {
+          "value": 5000,
+          "unit": "characters",
+          "source": [
+            "https://support.google.com/youtube/answer/12948449"
+          ],
+          "verified": "2026-12-07",
+          "note": "The description field. A title is the tighter text cap and lives on the formats below, so a title-only draft is checked with --format short."
+        },
+        "hashtags": {
+          "value": 60,
+          "unit": "count",
+          "source": [
+            "https://support.google.com/youtube/answer/6390658"
+          ],
+          "verified": "2026-12-07",
+          "note": "Above 60 hashtags YouTube ignores every hashtag on the video; at most 3 are shown above the title."
+        }
+      },
+      "formats": {
+        "short": {
+          "limits": {
+            "title": {
+              "value": 100,
+              "unit": "characters",
+              "source": [
+                "https://support.google.com/youtube/answer/57407"
+              ],
+              "verified": "2026-12-07",
+              "note": "The Short's title is its caption. The same 100-character cap applies to a long-form title."
+            },
+            "video_seconds": {
+              "value": 180,
+              "unit": "seconds",
+              "source": [
+                "https://support.google.com/youtube/answer/12779649"
+              ],
+              "verified": "2026-12-07",
+              "note": "Square or vertical, uploaded on or after 15 October 2024."
+            }
+          }
+        },
+        "long": {
+          "limits": {
+            "description": {
+              "value": 5000,
+              "unit": "characters",
+              "source": [
+                "https://support.google.com/youtube/answer/12948449"
+              ],
+              "verified": "2026-12-07"
+            },
+            "video_seconds": {
+              "value": 900,
+              "unit": "seconds",
+              "source": [
+                "https://support.google.com/youtube/answer/71673"
+              ],
+              "verified": "2026-12-07",
+              "note": "Default cap before account verification. Verified accounts reach 12 hours or 256 GB, whichever is less."
+            }
+          },
+          "notes": "Long-form upload."
+        }
+      }
+    },
+    "threads": {
+      "display_name": "Threads",
+      "limits": {
+        "post_text": {
+          "value": 500,
+          "unit": "characters",
+          "source": [
+            "https://developers.facebook.com/documentation/threads/overview.md"
+          ],
+          "verified": "2026-12-07",
+          "note": "The API counts emoji as UTF-8 bytes against 500, so this code-point check can pass a draft the API rejects. The 10,000-character text attachment is a separate artifact."
+        },
+        "video_seconds": {
+          "value": 300,
+          "unit": "seconds",
+          "source": [
+            "https://developers.facebook.com/documentation/threads/overview.md"
+          ],
+          "verified": "2026-12-07"
+        }
+      },
+      "formats": {
+        "post": {
+          "limits": {
+            "post_text": {
+              "value": 500,
+              "unit": "characters",
+              "source": [
+                "https://developers.facebook.com/documentation/threads/overview.md"
+              ],
+              "verified": "2026-12-07"
+            }
+          },
+          "notes": "A text post or a reply. A reply uses the same 500-character cap."
+        },
+        "video": {
+          "limits": {
+            "video_seconds": {
+              "value": 300,
+              "unit": "seconds",
+              "source": [
+                "https://developers.facebook.com/documentation/threads/overview.md"
+              ],
+              "verified": "2026-12-07"
+            }
+          },
+          "notes": "Video post, 300 seconds and 1 GB. No bio limit is published for Threads; the circulating 150 is Instagram's."
+        }
+      }
+    }
+  }
+}

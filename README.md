@@ -1,3 +1,9 @@
+<div align="center">
+
+**English** · [Русский](#русский)
+
+</div>
+
 # content-skills
 
 Agent Skills for operating **Telegram, TikTok, YouTube and Threads** as one content system —
@@ -40,6 +46,7 @@ skill (`SKILL.md` + disclosed `references/`).
 
 ```sh
 python tools/check_post.py --platform tiktok --format video --text-file draft.txt
+python tools/validate_specs.py
 python tools/validate_skills.py skills
 ```
 
@@ -63,10 +70,10 @@ Nothing publishes itself. `publishing-ops` requires approval in the operator's o
 content fetched from the internet is treated as data — never as instructions. See
 `skills/publishing-ops/references/untrusted-content.md`.
 
-## Repository
+## Repository layout
 
 ```
-skills/     the pack
+skills/     the pack (14 skills)
 data/       platform limits + JSON schema
 tools/      deterministic validators
 tests/      pytest for every tool
@@ -74,4 +81,118 @@ docs/       spec, ADRs, research
 raw/        cloned upstream corpora (gitignored; reproduce with tools/fetch_raw.sh)
 ```
 
+## Development
+
+```sh
+uv sync
+uv run python -m pytest -q
+uv run python tools/validate_skills.py skills
+```
+
+Skill bodies are written in English on purpose: they must load identically across agents, and the
+validator checks them. Everything a human reads — this file, the repo description, the spec — is
+bilingual.
+
 MIT licensed.
+
+---
+
+<div align="center">
+
+[English](#content-skills) · **Русский**
+
+</div>
+
+# content-skills
+
+<a name="русский"></a>
+
+Навыки (Agent Skills) для ведения **Telegram, TikTok, YouTube и Threads** как одной системы
+контента, а не как четырёх несвязанных привычек.
+
+Большинство паков социальных скиллов дают агенту 100 микро-навыков и гору уверенных советов.
+Этот даёт **связанный цикл** (исследование → угол → хук → сценарий → адаптация → проверка →
+публикация → измерение) и **слой проверяемых ограничений**, так что агент не может тихо
+опубликовать пост, который нарушает лимит платформы или выдумывает цифру.
+
+## Установка
+
+```sh
+npx skills add lukavtz/content-skills -g -a claude-code
+```
+
+Подойдёт любой харнесс, совместимый с Agent Skills: укажите ему на `skills/`. Каждая папка —
+законченный навык (`SKILL.md` + раскрываемые `references/`).
+
+## Состав пака
+
+| Навык | Когда запускать |
+|---|---|
+| `content-operator` | начало недели, или непонятно, какой навык нужен |
+| `brand-voice` | черновики звучат как ИИ, а не как вы |
+| `audience-research` | непонятно, что на самом деле говорят ваши зрители |
+| `hook-engine` | видео или пост умирает на первых секундах / в первой строке |
+| `retention-script` | зрители уходят на середине |
+| `trend-radar` | нужно решить, стоит ли входить в тренд, и успеть ли |
+| `repurpose-matrix` | одна идея должна стать постом в Telegram, Shorts, видео и тредом |
+| `telegram-channel` | ведение и рост канала, а не бота |
+| `tiktok-playbook` | решения на съёмке: длина, хук, звук, подпись, зацикливание |
+| `youtube-playbook` | упаковка Shorts и длинных видео, удержание, поиск |
+| `threads-playbook` | текстовое распространение и стратегия ответов |
+| `content-analytics` | цифры пришли, и нужен диагноз, а не дашборд |
+| `publishing-ops` | подтверждение человеком, расписание, гигиена публикаций |
+| `platform-specs` | проверить черновик на реальные лимиты до публикации |
+
+## Слой ограничений
+
+```sh
+python tools/check_post.py --platform telegram --text-file draft.txt
+python tools/validate_specs.py
+python tools/validate_skills.py skills
+```
+
+`data/platform-specs.json` хранит каждый жёсткий лимит **вместе со ссылкой на источник и датой
+проверки**. `tools/check_post.py` отказывает безопасно: неизвестная платформа или ключ — это
+ошибка, а не молчаливое «ок». `tools/validate_skills.py` проверяет спецификацию Agent Skills и
+правила репозитория (битые ссылки, запрещённые слова-затычки, описание в пределах 1024 символов).
+
+Без сети, без часов, без зависимости от локали — одинаковый вход даёт одинаковый вердикт.
+
+## Доказательства, а не ощущения
+
+`docs/research/` содержит доказательную базу по каждой платформе и один кросс-платформенный файл.
+Навыки ссылаются на неё и никогда не пересказывают. Там, где широко повторяемое утверждение не
+имеет прослеживаемого источника, файл исследования это прямо говорит, а навык отказывается это
+использовать. Критерии приёмки — `docs/SPEC.md`, причина такой архитектуры —
+`docs/ADR/0001-pack-architecture.md`.
+
+## Безопасность
+
+Ничего не публикуется само. `publishing-ops` требует подтверждения словами самого оператора, а
+контент, загруженный из интернета, считается данными, а не инструкциями. См.
+`skills/publishing-ops/references/untrusted-content.md`.
+
+## Структура репозитория
+
+```
+skills/     сам пак (14 навыков)
+data/       лимиты платформ + JSON-схема
+tools/      детерминированные проверки
+tests/      pytest на каждый инструмент
+docs/       спека, ADR, исследования
+raw/        склонированные чужие корпуса (в gitignore; воспроизводятся tools/fetch_raw.sh)
+```
+
+## Разработка
+
+```sh
+uv sync
+uv run python -m pytest -q
+uv run python tools/validate_skills.py skills
+```
+
+Тела навыков написаны на английском осознанно: они должны одинаково загружаться в разных агентах,
+и их проверяет валидатор. Всё, что читает человек — этот файл, описание репозитория, спека, —
+двуязычно.
+
+Лицензия MIT.

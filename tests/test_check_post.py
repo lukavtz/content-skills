@@ -3,6 +3,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 from tools.check_post import Violation, check
 from tools.specs import load
 
@@ -139,3 +141,34 @@ def test_unicode_counts_code_points():
 def test_seconds_limits_are_not_text_checked():
     # only character-unit limits apply to a text check
     assert check(specs(), "alpha", None, "x") == []
+
+
+# --- shipped data file: one acceptance and one rejection per platform (literal values) ---
+
+
+def shipped():
+    return load(ROOT / "data" / "platform-specs.json")
+
+
+@pytest.mark.parametrize(
+    ("platform", "fmt", "key", "maximum"),
+    [
+        ("telegram", None, "post_text", 4096),
+        ("telegram", "caption", "caption", 1024),
+        ("threads", None, "post_text", 500),
+        ("tiktok", "video", "caption", 2200),
+        ("tiktok", "carousel", "title", 90),
+        ("youtube", "short", "title", 100),
+        ("youtube", "long", "description", 5000),
+    ],
+)
+def test_shipped_limits_accept_at_limit_and_reject_one_over(platform, fmt, key, maximum):
+    specs_data = shipped()
+    at_limit = check(specs_data, platform, fmt, "x" * maximum)
+    assert at_limit == [], (platform, fmt, key, at_limit)
+
+    violations = check(specs_data, platform, fmt, "x" * (maximum + 1))
+    mine = [v for v in violations if v.limit_key == key]
+    assert len(mine) == 1, (platform, fmt, key, violations)
+    assert mine[0].actual == maximum + 1
+    assert mine[0].maximum == maximum
