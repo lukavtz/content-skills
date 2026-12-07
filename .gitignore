@@ -1,0 +1,12 @@
+# Upstream corpora: reproduce with tools/fetch_raw.sh, pinned in raw/SOURCES.lock.json
+raw/*/
+!raw/SOURCES.lock.json
+
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.firecrawl/
+*.egg-info/
+.DS_Store
