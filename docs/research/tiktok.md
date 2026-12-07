@@ -31,18 +31,17 @@ then likes; weakest = device, language, location
 
 | Signal | What is actually documented |
 |---|---|
-| Watch time | Predicted "time spent viewing"; Creator Academy tells creators to raise "watch time" because "longer watch times signal compelling content" ([D](https://www.tiktok.com/creator-academy/en/article/guidelines-recommendation-system-intro)) |
-| Completion | TikTok's own example of a *strong* signal ([D](https://newsroom.tiktok.com/en-us/how-tiktok-recommends-videos-for-you)); analytics exposes "finish rate" ([D](https://www.tiktok.com/creator-academy/en/article/decoding-tiktok-recommendation-system)) |
-| Replays / shares / comments | All are predicted interactions; replay is not a separate documented field ([D](https://newsroom.tiktok.com/en-us/how-tiktok-recommends-videos-for-you)) |
-| Saves / follows | "favorite a video" and "follow the video's author or interact with their profile" ([D](https://www.tiktok.com/safety/en/policies-and-engagement/recommendation-system)) |
+| Watch time | "time spent viewing"; Creator Academy: "longer watch times signal compelling content" ([D](https://www.tiktok.com/creator-academy/en/article/guidelines-recommendation-system-intro)) |
+| Completion | TikTok's own example of a *strong* signal; analytics exposes "finish rate" ([D](https://www.tiktok.com/creator-academy/en/article/decoding-tiktok-recommendation-system)) |
+| Replays / shares / comments | Predicted interactions; replay is not a separate documented field ([D](https://newsroom.tiktok.com/en-us/how-tiktok-recommends-videos-for-you)) |
+| Saves / follows | "favorite a video"; "follow the video's author or interact with their profile" ([D](https://www.tiktok.com/safety/en/policies-and-engagement/recommendation-system)) |
 | Negative feedback | "Not interested" limits that content type in the feed ([D](https://newsroom.tiktok.com/en-us/how-tiktok-recommends-videos-for-you)) |
 
-Follower vs non-follower distribution: **no percentage is documented by TikTok.** What is documented
-is that follower count and past hits "are [not] direct factors in the recommendation system"
-([D](https://newsroom.tiktok.com/en-us/how-tiktok-recommends-videos-for-you)). Measurement agrees on
-direction: Metricool's 2026 study of 2.31M posts puts the For You feed at "7 out of every 10 views"
-([M](https://metricool.com/tiktok-study/)). Any specific non-follower share ("65–85% for mid-tier
-creators") is an agency estimate, not TikTok.
+Follower vs non-follower distribution: **no percentage is documented by TikTok** — only that follower
+count and past hits "are [not] direct factors in the recommendation system"
+([D](https://newsroom.tiktok.com/en-us/how-tiktok-recommends-videos-for-you)). Metricool's 2026 study
+of 2.31M posts puts the For You feed at "7 out of every 10 views"
+([M](https://metricool.com/tiktok-study/)); any specific non-follower share is an agency estimate.
 
 ## 2. Video length vs completion
 
@@ -51,11 +50,10 @@ strong signal, and Creator Academy says "Well-crafted, long-form content thrives
 ([D](https://www.tiktok.com/creator-academy/en/article/video-traffic-the-for-you-feed)).
 
 Largest 2026 measurement: 8.0M brand videos (1K–1M followers), Jan–Jun 2026. Engagement peaks at
-15–30 s (6.00%) and bottoms at 30–60 s (4.20%) before climbing to 5.90% above 180 s. Median views do
-the opposite after 30 s: 1,000 at 15–30 s vs 11,136 at 120–180 s, an "11x"
-([M](https://www.socialinsider.io/blog/how-long-are-tiktok-videos/)). The study attributes the split
-to two scoring logics: short videos are easy to finish (engagement), long ones accumulate watch time
-(reach) ([M](https://www.socialinsider.io/blog/how-long-are-tiktok-videos/)).
+15–30 s (6.00%), bottoms at 30–60 s (4.20%), and returns to 5.90% above 180 s. Median views invert
+after 30 s: 1,000 at 15–30 s vs 11,136 at 120–180 s, an "11x". The study attributes the split to two
+scoring logics — short videos are easy to finish, long ones accumulate watch time
+([M](https://www.socialinsider.io/blog/how-long-are-tiktok-videos/)).
 
 Both numbers are correlational across brands, and the long bucket is dominated by accounts that chose
 to make long videos. No published A/B test, no TikTok statement that length is boosted. Defensible
@@ -64,16 +62,14 @@ only while completion stays acceptable** — a tradeoff to measure, not a platfo
 
 ## 3. The hook window
 
-TikTok documents the three-second window as advice, not a threshold: "Hook viewers in the first three
-seconds of your video to get them to stick around with techniques like asking questions, creating
-suspense, using beautiful visuals"
+TikTok documents it as advice, not a threshold: "Hook viewers in the first three seconds of your video
+to get them to stick around" with questions, suspense, strong visuals
 ([D](https://www.tiktok.com/creator-academy/en/article/video-traffic-the-for-you-feed)).
 
-The only attached number comes from ad research, not organic: "over 63% of all videos with the highest
-click-through rate highlight their key message or product within the first 3 seconds", with vertical
-video getting "an average 25% higher 6-second watch-through rate" and 40% of top-VTR ads using text
-overlays ([D, ad sample](https://ads.tiktok.com/business/en-US/blog/9-creative-tips-to-drive-auction-ad-performance)).
-Those are 2020 ad creatives; do not quote them as organic benchmarks.
+The only attached number comes from ad research: "over 63% of all videos with the highest click-through
+rate highlight their key message or product within the first 3 seconds", with vertical video getting
+"an average 25% higher 6-second watch-through rate" — 2020 ad creatives, not organic benchmarks
+([D, ad sample](https://ads.tiktok.com/business/en-US/blog/9-creative-tips-to-drive-auction-ad-performance)).
 
 Hook mechanics are **not** documented. The taught model — open a loop the viewer needs closed,
 interrupt the expected pattern, make visual + spoken + on-screen text agree so it works muted — is
@@ -90,8 +86,8 @@ threshold.
 - Duration: 3 min for all creators via API, 5 or 10 for some; **10 min** recorded in app; **60 min**
   uploaded ([D](https://developers.tiktok.com/docs/en/content-posting-api-media-transfer-guide),
   [D](https://www.tiktok.com/support/faq_detail?id=7581821547946580492)).
-- Video file: **4 GB** max, MP4/WebM/MOV, H.264 recommended, 23–60 fps, 360–4096 px per side; images
-  ≤1080p and ≤20 MB ([D](https://developers.tiktok.com/docs/en/content-posting-api-media-transfer-guide)).
+- Video file: **4 GB** max, MP4/WebM/MOV, 23–60 fps, 360–4096 px; images ≤1080p, ≤20 MB
+  ([D](https://developers.tiktok.com/docs/en/content-posting-api-media-transfer-guide)).
 - Bio: "Bios cannot exceed 80 characters"
   ([D](https://www.tiktok.com/support/faq_detail?id=7096681482017692162)); username 2–24 chars
   ([D](https://support.tiktok.com/en/getting-started/setting-up-your-profile/changing-your-username)).
@@ -99,24 +95,20 @@ threshold.
   Buffer, which excluded six-plus posts because "TikTok's app has limited posts to five hashtags
   since mid-2025" ([M/P](https://www.planoly.com/blog/tiktok-5-hashtag-limit),
   [M](https://buffer.com/resources/tiktok-hashtags-data/)). No TikTok page states the cap.
-- Text overlays: **no documented character limit.** Any number cited is a guess.
-- Comments: **no TikTok help page found.** Third parties report 150 in app and 1,200 through the
-  Business API comment endpoint ([P](https://bundle.social/tools/tiktok-character-counter)) — low
-  confidence, verify in the composer.
-
-In-app video captions are widely reported at 4,000 characters since 2023 while the API stays at 2,200;
-one secondary source that checked says it "found no TikTok help page that states it"
-([P](https://postboost.co/learn/tiktok-caption-character-limit)). Build to 2,200 (documented) and
-treat 4,000 as an app-only convenience.
+- Text overlays: **no documented character limit.**
+- Comments: **no TikTok help page found**; third parties report 150 in app, 1,200 via Business API
+  ([P](https://bundle.social/tools/tiktok-character-counter)) — low confidence.
+- In-app video captions are reported at 4,000 since 2023 against the API's 2,200, and one source that
+  checked "found no TikTok help page that states it"
+  ([P](https://postboost.co/learn/tiktok-caption-character-limit)). Build to 2,200.
 
 ## 5. Cadence and timing
 
-Cadence has the best evidence here. Buffer analysed 11.4M posts from 150K+ accounts with fixed-effects
-regressions comparing each account to itself: 1 post/week → 2–5 gives up to **17%** more views per
-post, 6–10 gives **29%**, 11+ gives **34%** — while median views stay flat (489 → 459) and p90 views
-rise from 3,722 to 14,401 ([M](https://buffer.com/resources/how-often-should-you-post-on-tiktok/)).
-Honest reading: more posting raises the ceiling by buying more tickets, not the floor. TikTok's own
-advice agrees in kind — "Post more often!"
+Buffer analysed 11.4M posts from 150K+ accounts with fixed-effects regressions comparing each account
+to itself: 1 post/week → 2–5 gives up to **17%** more views per post, 6–10 **29%**, 11+ **34%** —
+while median views stay flat (489 → 459) and p90 rises 3,722 → 14,401
+([M](https://buffer.com/resources/how-often-should-you-post-on-tiktok/)). More posting raises the
+ceiling by buying more tickets, not the floor; TikTok's advice agrees in kind — "Post more often!"
 ([D](https://www.tiktok.com/creator-academy/en/article/video-traffic-the-for-you-feed)).
 
 Timing is **weak and contradictory.** Buffer (7.1M posts): Sunday 9 a.m., Saturday best day, evenings
@@ -146,30 +138,25 @@ A trending sound gets you into a crowded pool, not out of it.
 
 ## 7. Search / SEO
 
-TikTok documents Search as a separate surface with a different objective: "it values relevance over
-video views and engagement"
-([D](https://www.tiktok.com/creator-academy/en/article/driving-video-traffic-search)). Documented
-inputs are **keywords in the video, subtitles, and captions**, plus clear titles and covers so "Search
-[can] identify your theme" ([D](https://www.tiktok.com/creator-academy/en/article/driving-video-traffic-search)).
-TikTok also warns that "irrelevant text stacking will actually negatively affect your video traffic"
-([D](https://www.tiktok.com/creator-academy/en/article/driving-video-traffic-search)). Hashtags are
-documented as a recommendation signal
+Search is documented as a separate surface: "it values relevance over video views and engagement".
+Inputs are **keywords in the video, subtitles, and captions**, plus clear titles and covers so "Search
+[can] identify your theme"; "irrelevant text stacking will actually negatively affect your video
+traffic" ([D](https://www.tiktok.com/creator-academy/en/article/driving-video-traffic-search)).
+Hashtags are a recommendation signal
 ([D](https://newsroom.tiktok.com/en-us/how-tiktok-recommends-videos-for-you)) and a search object
-("videos, users, sounds, and hashtags")
-([D](https://www.tiktok.com/creator-academy/en/article/driving-video-traffic-search)).
+("videos, users, sounds, and hashtags").
 
-**Spoken words as an indexed field are inferred.** Hootsuite asserts the system processes voiceover and
-on-screen text, hence auto-captions ([P](https://blog.hootsuite.com/tiktok-seo/)); TikTok's wording is
-"subtitles", consistent with but not proof of speech transcription. Measured hashtag effect: 9.5M
-posts, same-account comparison, hashtagged posts reached ~11% more people (range 9.6–13.2%), rising to
-~18% at five tags, 64% of accounts gaining
-([M](https://buffer.com/resources/tiktok-hashtags-data/)). That is a link, and Buffer says so.
+**Spoken words as an indexed field are inferred.** Hootsuite asserts voiceover and on-screen text are
+processed ([P](https://blog.hootsuite.com/tiktok-seo/)); TikTok says only "subtitles", consistent with
+but not proof of speech transcription. Measured hashtag effect, 9.5M posts, same-account: ~11% more
+reach (9.6–13.2%), ~18% at five tags, 64% of accounts gaining
+([M](https://buffer.com/resources/tiktok-hashtags-data/)) — a link, as Buffer says.
 
 ## 8. What is not evidenced
 
 - **A hard three-second cutoff / "initial test batch of 200–500 viewers".** No TikTok document
-  describes a fixed test audience or a kill threshold; the system is a continuous prediction score,
-  not a gate ([D](https://www.tiktok.com/safety/en/policies-and-engagement/recommendation-system)).
+  describes a fixed test audience or kill threshold; the system is a continuous prediction score
+  ([D](https://www.tiktok.com/safety/en/policies-and-engagement/recommendation-system)).
 - **A point system** ("1 like = 1 point, 1 share = 5"). Never confirmed
   ([P](https://blog.hootsuite.com/tiktok-algorithm/)).
 - **"#fyp / #foryou gets you onto the For You feed."** Never stated; hashtags are topic context and
@@ -182,9 +169,7 @@ posts, same-account comparison, hashtagged posts reached ~11% more people (range
   ([P, checked against TikTok pages](https://joinveri.co/blog/tiktok-algorithm-myths/)).
 - **Delete-and-repost to "reset" a video.** Duplicated content is explicitly not recommended
   ([D](https://newsroom.tiktok.com/en-us/how-tiktok-recommends-videos-for-you)).
-- **A 4,000-character in-app caption.** No help page found; only the API's 2,200 and the photo post's
-  4,000 are documented
-  ([D](https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post)).
+- **A 4,000-character in-app caption.** No help page found; only the API's 2,200 is documented.
 - **Completion benchmarks by length** ("80% under 15 s"). Invented tiers; Socialinsider publishes
   engagement and views by length, not completion
   ([M](https://www.socialinsider.io/blog/how-long-are-tiktok-videos/)).
@@ -231,5 +216,5 @@ come from accounts with a reason to make them.
 any non-follower percentage, and every retention "threshold". No TikTok document supports them; where a
 number exists it is ad-sample or agency-claimed.
 
-**What would change this:** a TikTok-published weight, a documented test-audience size, a controlled
-length experiment, or an updated caption limit in the developer docs.
+**What would change this:** a TikTok-published weight, a test-audience size, a controlled length
+experiment, or an updated caption limit in the developer docs.
