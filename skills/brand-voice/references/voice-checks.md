@@ -5,8 +5,8 @@ profile — no judgement of quality, tone, or "feel". Record the result per chec
 the offending span quoted, or not-applicable with the reason. A draft is releasable only when no
 check fails.
 
-Values named `N` come from the profile block named in the check. `budget` is the highest count
-recorded in `## Punctuation and typography`.
+Every value comes from the profile block the check names. Nothing here is decided by reading
+the draft for quality, register or "feel".
 
 ## C1 — Sentence ceiling
 
@@ -28,9 +28,8 @@ rhythm; a draft of only long sentences is a different voice even when its median
 
 ## C4 — Paragraph ceiling
 
-Count lines per paragraph. Fail when any paragraph exceeds the profile's `lines per paragraph`
-upper value. Count line-wrapped paragraphs as one line only when the source has no paragraph
-break.
+A paragraph is the text between blank lines. Count its hard line breaks plus one. Fail when any
+paragraph exceeds the profile's `lines per paragraph` upper value.
 
 ## C5 — Opening move
 
@@ -72,7 +71,7 @@ as a regex when the row is a regex. Fail on any match, quoting it. The replaceme
 edit to make; if it does not fit the sentence, rewrite the sentence around it. Never delete the
 row to clear the check — that is a change to `voice.md`, made only through `## Recalibration`.
 
-## Check order and one exception
+## Order of work
 
 Run C10 first: a banned match usually explains several other failures, and clearing it before
 re-counting avoids two rounds of edits. C1 through C4 are counts; re-run them after any edit that

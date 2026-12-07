@@ -39,18 +39,18 @@ CTR → average view duration. Shorts funnel: autoplay start → stayed-to-watch
 
 **What a view counts.** Since 31 March 2025 "Views will count the number of times a Short starts to play
 or replay, with no minimum watch time requirement"; the old metric survives as "Engaged views"
-([Get started creating Shorts](https://support.google.com/youtube/answer/10059070)), a change extended to
-all formats in November 2026 with co-view estimates for TV
+([Get started creating Shorts](https://support.google.com/youtube/answer/10059070)); public counts now register
+a view the moment playback starts in every format, and since November 2026 add co-view estimates for TV
 ([engagement metrics](https://support.google.com/youtube/answer/2991785)). Engaged views are viewers who
 "stayed to watch past the initial seconds, **not including any loops**", and Shorts average view duration
 counts only "among those who stayed to watch" ([12220281](https://support.google.com/youtube/answer/12220281)).
 So public Shorts views inflate with autoplay and replays; engaged views and "Stayed to watch" are the
 retention metrics.
 
-**Swipe-away.** The documented signal is the positive one, "Stayed to watch"; the "Viewed vs. swiped away"
-label appears in a YouTube community video title
-([community video](https://support.google.com/youtube/community-video/273390203/new-youtube-shorts-metric-viewed-vs-swiped-away))
-but no Help page publishes a threshold, and every "swipe-away above X%" figure traces to forum replies (§7).
+**Swipe-away.** The documented signal is the positive one, "Stayed to watch". The "Viewed vs. swiped away"
+label circulates from a community *video by a product expert*, not a YouTube help page
+([community video](https://support.google.com/youtube/community-video/273390203/new-youtube-shorts-metric-viewed-vs-swiped-away)),
+and every "swipe-away above X%" figure traces to forum replies (§7).
 
 **Loops.** Replays enter the public view count ([10059070](https://support.google.com/youtube/answer/10059070))
 but not engaged views ([12220281](https://support.google.com/youtube/answer/12220281)). No official statement
@@ -60,8 +60,8 @@ says a loop is rewarded; loop-as-ranking-win is inference.
 ([remixed content](https://support.google.com/youtube/answer/10623810)); analytics carry "Remixed video" and
 "Sound pages" ([12220281](https://support.google.com/youtube/answer/12220281)). Stories were shut down — no
 new Story from 6/26/2023, live ones expired after 7 days
-([announcement](https://support.google.com/youtube/thread/217640760)); Shorts "drive many times more
-subscribers than Stories" among creators using both ([same](https://support.google.com/youtube/thread/217640760)).
+([announcement](https://support.google.com/youtube/thread/217640760)); among creators using both, "Shorts on
+average drive many times more subscribers than Stories" ([same](https://support.google.com/youtube/thread/217640760)).
 
 **Shorts feed vs search.** Shorts surface in the Shorts feed, "in search results across YouTube", on Home,
 in subscriptions and notifications ([10059070](https://support.google.com/youtube/answer/10059070));
@@ -143,7 +143,7 @@ filters by "Watched by my viewers" and "Outlier Score", where 5x means five time
 average ([Research tab](https://support.google.com/youtube/answer/17232321)); the description guide
 recommends Research plus Google Ads Keyword Planner to "identify popular keywords and their synonyms"
 ([12948449](https://support.google.com/youtube/answer/12948449)). Trends surfaces "Content gaps where
-viewers may be looking for more relevant or higher-quality Shorts"
+viewers may be looking for more relevant or higher quality Shorts"
 ([trends](https://support.google.com/youtube/answer/11962757)). These tools show demand and outliers; they
 do not prove that keyword placement raises ranking.
 
@@ -151,7 +151,7 @@ do not prove that keyword placement raises ranking.
 
 | Item | Limit | Source |
 |---|---|---|
-| Duration | 15 min default, unlimited after verification; hard cap 256 GB or 12 h | [71673](https://support.google.com/youtube/answer/71673) |
+| Duration | 15 min default, longer after verification; hard cap 256 GB or 12 h | [71673](https://support.google.com/youtube/answer/71673) |
 | Shorts duration / classification | 3 min; square/vertical, uploaded on/after 15 Oct 2024 | [12779649](https://support.google.com/youtube/answer/12779649), [15424877](https://support.google.com/youtube/answer/15424877) |
 | Shorts upload resolution | max 1080p | [10059070](https://support.google.com/youtube/answer/10059070) |
 | Long-form encode | 1080p 1920×1080, 2160p 3840×2160, H.264/MP4 | [6375112](https://support.google.com/youtube/answer/6375112), [1722171](https://support.google.com/youtube/answer/1722171) |
@@ -195,10 +195,7 @@ over one minute with any active copyright claim "will be blocked globally"
 | Tabloid demotion / borderline drop (2019, US) | +0.5% over 2.5 months / 70% | [blog.youtube](https://blog.youtube/inside-youtube/on-youtubes-recommendation-system/) |
 | Typical impressions CTR, half of channels | 2%–10% | [7628154](https://support.google.com/youtube/answer/7628154) |
 | Impression registration / intro window | ≥50% visible >1 s / 30 s | [9314486](https://support.google.com/youtube/answer/9314486), [9314415](https://support.google.com/youtube/answer/9314415) |
-| Chapters / hashtags above title | ≥3 timestamps, ≥10 s each / 3 | [9884579](https://support.google.com/youtube/answer/9884579), [6390658](https://support.google.com/youtube/answer/6390658) |
-| End screen window | last 5–20 s; ≤4 elements; video ≥25 s | [6388789](https://support.google.com/youtube/answer/6388789) |
-| Upload ceiling / default duration | 256 GB or 12 h / 15 min | [71673](https://support.google.com/youtube/answer/71673) |
-| Shorts maximum | 3 min, square/vertical | [15424877](https://support.google.com/youtube/answer/15424877) |
+| Chapters / hashtags / end screen | ≥3 timestamps, ≥10 s / 3 shown / last 5–20 s | [9884579](https://support.google.com/youtube/answer/9884579), [6390658](https://support.google.com/youtube/answer/6390658), [6388789](https://support.google.com/youtube/answer/6388789) |
 | Shorts sessions ending before 20% | ~70% | [arXiv:2603.22663](https://arxiv.org/html/2603.22663v1) |
 | Long-form views lost after first Short (mean) | 743,589 (p=0.011) | [arXiv:2402.18208](https://arxiv.org/abs/2402.18208) |
 | Shorts vs regular views, same channel | 110× | [arXiv:2403.00454](https://arxiv.org/abs/2403.00454) |
@@ -215,7 +212,7 @@ over one minute with any active copyright claim "will be blocked globally"
   not proof that shortening an intro improves reach; the shortening example is n=1
   ([Altman](https://inria.hal.science/hal-02053300)).
 - **Medium** — Shorts↔long-form interaction: one 250-channel study with a significant but correlational
-  result ([2402.18208](https://arxiv.org/abs/2402.18208)); a 70k-channel, 15.8M-video study documents a
+  result ([2402.18208](https://arxiv.org/abs/2402.18208)); a 70k-channel study of 16.8M videos documents a
   110× view gap without testing conversion ([2403.00454](https://arxiv.org/abs/2403.00454)).
 - **Low / excluded** — swipe-away thresholds, upload timing, three-second hooks, session-level ranking,
   subscriber-ratio effects. No primary source; kept only as named folklore in §7.

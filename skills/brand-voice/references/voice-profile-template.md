@@ -25,11 +25,14 @@ Formats without samples: <list, or none>
 
 ## Sentence rhythm
 
-- shortest: <int> words — "<the sentence>"
-- median: <int> words (across the whole set)
-- median_band: <int> to <int> words (lowest to highest per-sample median)
-- longest: <int> words — "<the sentence>"
-- measured on: <sample IDs>
+| value | words |
+|---|---|
+| shortest | <int> — "<the sentence>" |
+| median | <int> (across the whole set) |
+| median_band | <int> to <int> (lowest to highest per-sample median) |
+| longest | <int> — "<the sentence>" |
+
+Measured on: <sample IDs>
 
 ## Paragraph shape
 
