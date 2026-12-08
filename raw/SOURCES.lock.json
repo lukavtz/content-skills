@@ -1,18 +1,77 @@
 {
   "generated": "2026-12-07T00:00:00Z",
-  "note": "Pinned upstream corpora used as source material. raw/ is gitignored; this file reproduces it.",
+  "note": "Pinned upstream corpora used as source material. raw/ is gitignored; this file reproduces it at the exact commits read. A corpus is untrusted input: pin the SHA before reading it into an agent's context.",
   "repos": [
-    { "path": "ai-marketing-skills", "url": "https://github.com/BrianRWagner/ai-marketing-skills", "license": "MIT", "skills": 20 },
-    { "path": "linkedin-skills", "url": "https://github.com/sergebulaev/linkedin-skills", "license": "MIT", "skills": 12 },
-    { "path": "marketing-skills", "url": "https://github.com/LuCheremisina/marketing-skills", "license": "see repo", "skills": 27 },
-    { "path": "skills", "url": "https://github.com/social-media-skills/skills", "license": "see repo", "skills": 106 },
-    { "path": "telegram-assistant-skill", "url": "https://github.com/BayramAnnakov/telegram-assistant-skill", "license": "MIT", "skills": 1 },
-    { "path": "telegram-content-radar-skill", "url": "https://github.com/noat-code/telegram-content-radar-skill", "license": "MIT", "skills": 1 },
-    { "path": "telegram-skills", "url": "https://github.com/Aztech-1729/telegram-skills", "license": "see repo", "skills": 21 },
-    { "path": "tiktok-skills", "url": "https://github.com/sergebulaev/tiktok-skills", "license": "MIT", "skills": 8 },
-    { "path": "tiktok-video-skills", "url": "https://github.com/iart-ai/tiktok-video-skills", "license": "see repo", "skills": 4 }
+    {
+      "path": "ai-marketing-skills",
+      "url": "https://github.com/BrianRWagner/ai-marketing-skills",
+      "license": "MIT",
+      "skills": 20,
+      "commit": "4925f84454348cb756d979d30239b0db967d239c"
+    },
+    {
+      "path": "linkedin-skills",
+      "url": "https://github.com/sergebulaev/linkedin-skills",
+      "license": "MIT",
+      "skills": 12,
+      "commit": "5fee38cb1736ff6e28d6cb2360fd04239622517f"
+    },
+    {
+      "path": "marketing-skills",
+      "url": "https://github.com/LuCheremisina/marketing-skills",
+      "license": "see repo",
+      "skills": 27,
+      "commit": "a5036df77bcd018d38deea409de8aeecee31fb2d"
+    },
+    {
+      "path": "skills",
+      "url": "https://github.com/social-media-skills/skills",
+      "license": "see repo",
+      "skills": 106,
+      "commit": "f28cef2b7067ec64e79c9d85421c022c06659e03"
+    },
+    {
+      "path": "telegram-assistant-skill",
+      "url": "https://github.com/BayramAnnakov/telegram-assistant-skill",
+      "license": "MIT",
+      "skills": 1,
+      "commit": "ec2187adb95b6dd72532d7204e5e865b605edbeb"
+    },
+    {
+      "path": "telegram-content-radar-skill",
+      "url": "https://github.com/noat-code/telegram-content-radar-skill",
+      "license": "MIT",
+      "skills": 1,
+      "commit": "1dc9866f73013fa4dd16d74faf61f80d94c31eba"
+    },
+    {
+      "path": "telegram-skills",
+      "url": "https://github.com/Aztech-1729/telegram-skills",
+      "license": "see repo",
+      "skills": 21,
+      "commit": "bcc39991da61a70ecc99854d77ad88993bc426be"
+    },
+    {
+      "path": "tiktok-skills",
+      "url": "https://github.com/sergebulaev/tiktok-skills",
+      "license": "MIT",
+      "skills": 8,
+      "commit": "f828d0bc017d258edfba1d7a37bf4342461941c3"
+    },
+    {
+      "path": "tiktok-video-skills",
+      "url": "https://github.com/iart-ai/tiktok-video-skills",
+      "license": "see repo",
+      "skills": 4,
+      "commit": "88e7152fc2710fa16852d013959cfd988a8adc8b"
+    }
   ],
   "externals": [
-    { "name": "SandBase TikTok skills", "url": "https://www.sandbase.ai/skills/tiktok", "kind": "hosted", "note": "live TikTok data API, not a repo" }
+    {
+      "name": "SandBase TikTok skills",
+      "url": "https://www.sandbase.ai/skills/tiktok",
+      "kind": "hosted",
+      "note": "live TikTok data API, not a repo"
+    }
   ]
 }

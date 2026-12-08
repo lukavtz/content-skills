@@ -1,3 +1,9 @@
+<div align="center">
+
+**English** · [Русский](#русский)
+
+</div>
+
 # CONTENT-SKILLS — agent contract
 
 Agent Skills pack for social content operators: **Telegram, TikTok, YouTube, Threads**.
@@ -9,7 +15,7 @@ Optimized for one outcome: more qualified views, followers, saves, shares per ho
 skills/<name>/SKILL.md        the pack (14 skills, one dir each)
 skills/<name>/references/*.md disclosed reference, reached from SKILL.md
 data/platform-specs.json      hard platform limits, every value with a source URL
-tools/                        deterministic validators (python 3.13, stdlib only)
+tools/                        deterministic validators (python 3.13, stdlib except optional PyYAML in validate_skills.py, which exits 3 when it is absent)
 tests/                        pytest, covers every tool behaviour
 docs/SPEC.md                  what the pack must deliver (SDD acceptance criteria)
 docs/research/*.md            evidence base, cited; skills cite it, never restate it
@@ -25,7 +31,7 @@ raw/                          cloned upstream corpora (gitignored, see raw/SOURC
    claims are deleted, not softened.
 3. **No template bait.** No "10 hooks that always go viral". Hooks are derived from the content's
    own strongest element (see `skills/hook-engine/`).
-4. **Progressive disclosure.** SKILL.md ≤200 lines. Anything branch-specific moves to
+4. **Progressive disclosure.** Body after frontmatter ≤200 lines. Anything branch-specific moves to
    `references/` and is named in one line from the body.
 5. **Deterministic over advice.** A rule the agent can violate silently must become a check in
    `tools/` with a test in `tests/`.
@@ -43,6 +49,71 @@ raw/                          cloned upstream corpora (gitignored, see raw/SOURC
 - [ ] `python -m pytest -q` green
 
 ## Commands
+
+```sh
+uv run --with pyyaml --with pytest python -m pytest -q
+python tools/validate_skills.py skills
+python tools/check_post.py --platform telegram --text-file draft.txt
+```
+
+---
+
+<div align="center">
+
+[English](#content-skills--agent-contract) · **Русский**
+
+</div>
+
+# CONTENT-SKILLS — контракт агента
+
+<a name="русский"></a>
+
+Пак навыков (Agent Skills) для операторов контента: **Telegram, TikTok, YouTube, Threads**.
+Оптимизирован под один результат: больше качественных просмотров, подписчиков, сохранений и
+репостов на час работы.
+
+## Структура
+
+```
+skills/<name>/SKILL.md        the pack (14 skills, one dir each)
+skills/<name>/references/*.md disclosed reference, reached from SKILL.md
+data/platform-specs.json      hard platform limits, every value with a source URL
+tools/                        deterministic validators (python 3.13, stdlib except optional PyYAML in validate_skills.py, which exits 3 when it is absent)
+tests/                        pytest, covers every tool behaviour
+docs/SPEC.md                  what the pack must deliver (SDD acceptance criteria)
+docs/research/*.md            evidence base, cited; skills cite it, never restate it
+raw/                          cloned upstream corpora (gitignored, see raw/SOURCES.lock.json)
+```
+
+## Не подлежит обсуждению
+
+1. **Спецификация Agent Skills** (`https://agentskills.io/specification`): frontmatter `name` ==
+   имя директории, `^[a-z0-9]+(-[a-z0-9]+)*$`, ≤64 символов. `description` ≤1024 символов,
+   говорит что + когда.
+2. **Доказательства или ничего.** Каждое утверждение о платформе (сигнал ранжирования, лимит,
+   частота) несёт либо поле `source` в `data/platform-specs.json`, либо цитату в
+   `docs/research/`. Неподкреплённые утверждения удаляются, а не смягчаются.
+3. **Без приманок-шаблонов.** Никаких «10 хуков, которые всегда вирусятся». Хуки выводятся из
+   самого сильного элемента контента (см. `skills/hook-engine/`).
+4. **Прогрессивное раскрытие.** Тело после frontmatter ≤200 строк. Всё ветко-специфичное переезжает в
+   `references/` и упоминается одной строкой из тела.
+5. **Детерминизм важнее советов.** Правило, которое агент может тихо нарушить, должно стать
+   проверкой в `tools/` с тестом в `tests/`.
+6. **Безопасность.** Никогда не публиковать автоматически. Публикация — шаг с подтверждением
+   человека (`skills/publishing-ops/`). Никакого скрапинга приватных данных, выдачи себя за
+   других, выдуманной статистики, нелицензионных медиа.
+7. **Язык.** Тела навыков на английском (переносимость между агентами). Примеры для пользователя
+   могут быть на русском, если аудитория платформы русскоязычная.
+
+## Определение готовности для любого навыка
+
+- [ ] `python tools/validate_skills.py` проходит без замечаний
+- [ ] каждый относительный путь, названный в теле, существует
+- [ ] раздел `## References` перечисляет каждый раскрываемый файл с веткой, которая его достигает
+- [ ] один разобранный пример, с конкретными числами там, где они есть у платформы
+- [ ] `python -m pytest -q` зелёный
+
+## Команды
 
 ```sh
 uv run --with pyyaml --with pytest python -m pytest -q

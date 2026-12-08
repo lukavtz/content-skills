@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-07",
+  "platforms": {
+    "alpha": {
+      "display_name": "Alpha",
+      "limits": {
+        "post_text": {
+          "value": 100,
+          "unit": "characters",
+          "source": ["https://example.com/alpha/limits"],
+          "verified": "2026-12-07"
+        },
+        "video_length": {
+          "value": 90,
+          "unit": "seconds",
+          "source": ["https://example.com/alpha/limits"],
+          "verified": "2026-12-07"
+        }
+      },
+      "formats": {
+        "caption": {
+          "limits": {
+            "post_text": {
+              "value": 40,
+              "unit": "characters",
+              "source": ["https://example.com/alpha/caption"],
+              "verified": "2026-12-07"
+            }
+          }
+        }
+      }
+    },
+    "beta": {
+      "display_name": "Beta",
+      "limits": {
+        "post_text": {
+          "value": 280,
+          "unit": "characters",
+          "source": ["https://example.com/beta/limits"],
+          "verified": "2026-12-07"
+        },
+        "video_length": {
+          "value": 60,
+          "unit": "seconds",
+          "source": ["https://example.com/beta/limits"],
+          "verified": "2026-12-07"
+        },
+        "hashtags": {
+          "value": 10,
+          "unit": "count",
+          "source": ["https://example.com/beta/limits"],
+          "verified": "2026-12-07"
+        }
+      },
+      "formats": {
+        "long": {
+          "limits": {
+            "post_text": {
+              "value": 500,
+              "unit": "characters",
+              "source": ["https://example.com/beta/long"],
+              "verified": "2026-12-07"
+            }
+          }
+        }
+      }
+    }
+  }
+}

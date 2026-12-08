@@ -2,8 +2,12 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   check:
@@ -11,11 +15,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - name: install
-        run: uv sync --with pyyaml --with pytest
-      - name: validate skills
-        run: python tools/validate_skills.py skills
-      - name: validate platform specs
-        run: python tools/validate_specs.py
+      - run: uv sync
       - name: tests
-        run: uv run --with pyyaml --with pytest python -m pytest -q
+        run: uv run python -m pytest -q
+      - name: manifests are valid JSON
+        run: uv run python -c "import json;json.load(open('.claude-plugin/plugin.json'));json.load(open('.claude-plugin/marketplace.json'));print('manifests ok')"
+      - name: validate platform specs
+        run: uv run python tools/validate_specs.py
+      - name: validate skills
+        run: uv run python tools/validate_skills.py skills
