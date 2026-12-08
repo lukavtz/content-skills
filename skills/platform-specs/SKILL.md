@@ -23,10 +23,11 @@ judges the draft. A caption that fits is still a bad caption; this skill only gu
 be rejected for length, and that the number it was checked against can be re-verified by opening
 its source URL.
 
-Counting is per record, because platforms disagree: `counting: codepoints` (default) is Python
-`len(str)`, `utf16` counts UTF-16 code units as TikTok's API does, `utf8` counts bytes as Threads
-does. A record that omits `counting` is counted in code points. A trailing newline in the draft file
-is dropped, because the platform never receives it. `count` limits (`hashtags`) are evaluated;
+Counting is per record, because platforms disagree: `codepoints` (the default, `len(str)`), `utf16`
+(UTF-16 code units, as TikTok's API counts) or `utf8` (bytes). Only TikTok's caption records set it
+today; Threads is counted in code points to match the app even though its API counts bytes. A record
+that omits `counting` counts code points. A trailing newline in the draft file is dropped, because
+the platform never receives it. `count` limits (`hashtags`) are evaluated;
 any other `count` key is unimplemented and exits 2 rather than passing.
 
 ## When this fires

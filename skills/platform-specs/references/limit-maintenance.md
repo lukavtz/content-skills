@@ -47,9 +47,10 @@ when the format has no entry. Read the list before treating it as a release sign
   the data file but never evaluated by this tool against a text file.
 - **Counts.** `hashtags` is counted (`#`-prefixed tokens). Any other `count`-unit key is
   unimplemented and makes the run exit 2, so it cannot pass silently.
-- **Encoding reality.** Each record carries `counting` (`codepoints`, `utf16`, `utf8`); the
-  checker honours it. A record added without `counting` is counted in code points, which is wrong
-  for a platform that counts bytes or UTF-16 — set the field when you add the record.
+- **Encoding reality.** A record may carry `counting` (`codepoints`, `utf16`, `utf8`); the checker
+  honours it and defaults to code points. Set it when the platform's API counts differently — TikTok
+  does (`utf16`). Threads' API counts bytes, but its record counts code points to match the app, so
+  the gap is a margin the operator keeps, not a check.
 - **Rendering.** Where a client truncates, how a fold falls, how a title is ellipsised.
 - **Links and duplicates.** Unique-link caps, link-in-first-post rules, edit windows.
 
