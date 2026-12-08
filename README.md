@@ -94,7 +94,7 @@ assets/readme/    hero.png + gate.svg used below
 skills/           14 skills, one SKILL.md each
 data/             platform limits + JSON schema
 tools/            check_post.py, check_voice.py, check_queue.py, read_week.py, export_queue.py, specs.py, validate_specs.py, validate_skills.py
-tests/            286 tests + fixtures
+tests/            295 tests + fixtures
 docs/             SPEC, ADR, 5 research files
 raw/              cloned corpora (gitignored; tools/fetch_raw.sh)
 ```
@@ -106,7 +106,7 @@ uv run python -m pytest -q
 uv run python tools/validate_skills.py skills
 ```
 
-286 tests, no network, no clock, no locale dependence. `validate_skills.py` uses optional PyYAML and exits 3 when it is absent.
+295 tests, no network, no clock, no locale dependence. `validate_skills.py` uses optional PyYAML and exits 3 when it is absent.
 
 MIT licensed.
 
@@ -201,7 +201,7 @@ assets/readme/    hero.png + gate.svg для этой страницы
 skills/           14 навыков, по одному SKILL.md
 data/             лимиты платформ + JSON-схема
 tools/            check_post.py, check_voice.py, check_queue.py, read_week.py, export_queue.py, specs.py, validate_specs.py, validate_skills.py
-tests/            286 тестов + фикстуры
+tests/            295 тестов + фикстуры
 docs/             SPEC, ADR, 5 файлов исследований
 raw/              склонированные корпуса (в gitignore; tools/fetch_raw.sh)
 ```
@@ -213,6 +213,6 @@ uv run python -m pytest -q
 uv run python tools/validate_skills.py skills
 ```
 
-286 тестов, без сети, без часов, без зависимости от локали. `validate_skills.py` использует необязательный PyYAML и завершается с кодом 3, если его нет.
+295 тестов, без сети, без часов, без зависимости от локали. `validate_skills.py` использует необязательный PyYAML и завершается с кодом 3, если его нет.
 
 Лицензия MIT.

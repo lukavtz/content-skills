@@ -30,6 +30,10 @@ clean:
 - any `checks.limits` record with `exit != 0` → `CHECK_FAILED`
 - any `checks.voice` record with `status: fail` → `VOICE_FAILED`
 
+`status` mirrors the voice tool, not a summary of it: exit 1 is `fail`, exit 0
+with a `manual:` line is `manual`, and exit 0 with no `manual:` line is `pass`.
+`manual` is a recorded result and exports; only `fail` refuses.
+
 A failed check is a well-formed entry that must not ship. Fix the asset, re-run
 the check, update the entry, and export again.
 

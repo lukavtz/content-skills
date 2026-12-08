@@ -8,7 +8,9 @@ import json
 from pathlib import Path
 
 import pytest
+import yaml
 
+from tools.check_voice import load_profile
 from tools.specs import SpecError, load
 
 jsonschema = pytest.importorskip("jsonschema")
@@ -16,6 +18,20 @@ jsonschema = pytest.importorskip("jsonschema")
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "platform-specs.json"
 SCHEMA = ROOT / "data" / "platform-specs.schema.json"
+VOICE_SCHEMA = ROOT / "data" / "voice-profile.schema.json"
+QUEUE_SCHEMA = ROOT / "data" / "queue-entry.schema.json"
+METRICS_SCHEMA = ROOT / "data" / "metrics.schema.json"
+VOICE_PROFILE = ROOT / "tests" / "fixtures" / "voice" / "profile.md"
+QUEUE_FIXTURES = ROOT / "tests" / "fixtures" / "queue"
+METRICS_FIXTURES = ROOT / "tests" / "fixtures" / "metrics"
+
+
+def read_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def read_yaml(path: Path) -> dict:
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="module")
@@ -82,3 +98,45 @@ def test_bad_media_field_fails_schema_and_loader(tmp_path, shipped, schema):
 
     with pytest.raises(SpecError):
         load(target)
+
+
+# --- the three schemas added for the executable layer ------------------------------
+
+
+def test_voice_fixture_matches_schema_through_the_tool_parser():
+    profile = load_profile(VOICE_PROFILE)
+    jsonschema.validate(profile.data, read_json(VOICE_SCHEMA))
+
+
+def test_voice_schema_rejects_a_missing_required_block():
+    profile = load_profile(VOICE_PROFILE)
+    broken = copy.deepcopy(profile.data)
+    del broken["register"]
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(broken, read_json(VOICE_SCHEMA))
+
+
+@pytest.mark.parametrize("name", ["valid.yaml", "valid-multi-cap.yaml"])
+def test_queue_fixtures_match_schema(name: str):
+    entry = read_yaml(QUEUE_FIXTURES / name)
+    jsonschema.validate(entry, read_json(QUEUE_SCHEMA))
+
+
+def test_queue_schema_rejects_a_missing_required_key():
+    broken = read_yaml(QUEUE_FIXTURES / "valid.yaml")
+    del broken["asset_id"]
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(broken, read_json(QUEUE_SCHEMA))
+
+
+@pytest.mark.parametrize("name", ["week.json", "baseline.json"])
+def test_metrics_fixtures_match_schema(name: str):
+    metrics = read_json(METRICS_FIXTURES / name)
+    jsonschema.validate(metrics, read_json(METRICS_SCHEMA))
+
+
+def test_metrics_schema_rejects_a_missing_required_key():
+    broken = read_json(METRICS_FIXTURES / "week.json")
+    del broken["assets"]
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(broken, read_json(METRICS_SCHEMA))
