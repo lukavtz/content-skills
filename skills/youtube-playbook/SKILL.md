@@ -49,7 +49,12 @@ the TikTok feed (`tiktok-playbook`).
 | Format cap | `platforms.youtube.formats.long.limits.video_seconds` = 900 s before verification | `platforms.youtube.formats.short.limits.video_seconds` = 180 s, square or vertical |
 
 On long-form you buy a click; on Shorts there is no click to buy, so CTR is neither available nor
-worth chasing. See docs/research/youtube.md#2-shorts-mechanics for the view and engaged-view split.
+worth chasing. There is also no CTR number to clear: YouTube publishes a distribution instead — half
+of all channels and videos fall between 2% and 10%, wider for videos under a week old or under 100
+views, with a warning against reacting to small movements or testing several thumbnails on one video
+(docs/research/youtube.md#7-what-is-not-evidenced). Read the pair against your own baseline and the
+average view duration beside it. See docs/research/youtube.md#2-shorts-mechanics for the view and
+engaged-view split.
 
 ## Packaging (long-form)
 
@@ -80,8 +85,8 @@ that repeats the title wastes half the card, and halves that disagree read as tw
   (docs/research/youtube.md#3-packaging). Set them on beat boundaries only — a chapter through a
   beat hides the seam the retention graph is about to show.
 - **Hashtags.** `platforms.youtube.limits.hashtags` = 60 is the ceiling, not the plan: at most three
-  are shown beside the title, so choose the three that name the subject. Above 60, YouTube ignores
-  every hashtag on the video.
+  are shown beside the title (docs/research/youtube.md#3-packaging), so choose the three that name
+  the subject. Above 60, YouTube ignores every hashtag on the video.
 - **The pinned comment.** One at a time, a new pin replacing the old; on mobile viewers expand
   comments to see it (docs/research/youtube.md#3-packaging). It is a question that produces replies,
   or the correction the description cannot hold — not a second description. **End screens** sit in
@@ -161,10 +166,10 @@ the same names stretched above it. `references/packaging-worksheet.md` has the S
 ## Search
 
 YouTube publishes three ranking elements — relevance, engagement, quality — and no weight for any
-field; the query can be matched in the title, description, transcript and chapter names, so say
-the query's words in the video too. The five-step procedure, and the limits of what keyword
-tooling proves, are in `references/search.md`. No title formula, tag count or description trick is
-evidenced.
+field; the query can be matched in the title, description, transcript and chapter names, so say the
+query's words in the video too (docs/research/youtube.md#5-search--seo). The five-step procedure and
+the limits of what keyword tooling proves are in `references/search.md`. No title formula, tag count
+or description trick is evidenced.
 
 ## Worked example
 

@@ -63,7 +63,7 @@ title_restated_in_open: <yes/no — yes means cut it>
 object_on_screen_by: <m:ss>
 answer_previewed_before_payoff: <yes/no — yes means cut it>
 debt_open_across_0:30: <which debt, per the retention-script sheet>
-beat_2_bounds: <the "Promise and roadmap" row times>
+promise_beat_bounds: <the "Promise and roadmap" row, start-end>
 
 ## 5. Chapters
 

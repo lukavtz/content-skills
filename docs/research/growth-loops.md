@@ -156,7 +156,7 @@ viewer; a follow is a later decision about the account. Sends reach non-follower
 
 **Run experiments like experiments.** One variable per test (hook, packaging, length, or cadence). Keep a control:
 the previous best variant stays in rotation. Use n ≥ 2 per arm with enough volume to move the metric — separating
-30% from 35% completion at 80% power, α=0.05 needs ~1,200 views per arm [computed]. Fix the metric before the run;
+30% from 35% completion at 80% power, α=0.05 needs ~1,400 views per arm [computed]. Fix the metric before the run;
 repeated checks inflate false positives without sequential methods
 ([Johari et al. 2017](https://www.semanticscholar.org/paper/Peeking-at-A-B-Tests%3A-Why-it-matters%2C-and-what-to-Johari-Koomen/b8b8c4627bf9bea8118a098f7dcd1612603f4795)).
 Where offered, use native A/B — YouTube Test & Compare tests three titles or thumbnails on one video

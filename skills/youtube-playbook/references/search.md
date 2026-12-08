@@ -1,7 +1,7 @@
 # Search and SEO
 
-Moved out of `SKILL.md`: read only when a video is being made for search rather than for
-the feed. Citations preserved.
+Read only when a video is made for search rather than for the feed. Citations preserved from
+docs/research/youtube.md.
 
 YouTube publishes three ranking elements — relevance ("how well the title, tags, description, and
 video content match your search query"), engagement (watch time for that query on that video) and
