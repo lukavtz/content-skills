@@ -225,6 +225,19 @@ def test_long_form_description_is_the_default_key(tmp_path):
     assert result.stdout.strip() == b"description: 5001 characters exceeds 5000"
 
 
+def test_telegram_caption_success_line_is_not_doubled():
+    """The README and gate.svg quote this line; a duplicate key would print
+    ``ok: telegram/caption caption within limits`` and silently stale both."""
+    draft = ROOT / "tests" / "fixtures" / "drafts" / "caption-ok.txt"
+    result = run_cli(
+        "--platform", "telegram", "--format", "caption", "--text-file", str(draft)
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    stdout = result.stdout.decode("utf-8")
+    assert "ok: telegram/caption within limits" in stdout.splitlines()
+    assert "caption caption" not in stdout
+
+
 def test_default_key_follows_the_format(tmp_path):
     title = tmp_path / "title.txt"
     title.write_text("x" * 101, encoding="utf-8")

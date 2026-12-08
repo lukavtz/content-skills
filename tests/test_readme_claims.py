@@ -1,0 +1,71 @@
+"""Pin the hand-typed test count in README.md to what pytest actually collects.
+
+``README.md`` quotes the suite size in English and Russian. The number is prose,
+so nothing fails when a test is added and the sentence is not updated. This test
+re-runs collection (which does not execute tests) and compares every stated count.
+"""
+
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+README = ROOT / "README.md"
+COLLECT = ["uv", "run", "python", "-m", "pytest", "--collect-only", "-q"]
+
+# "147 tests", "147 тестов", "147 теста" - the noun must follow the integer.
+STATED_COUNT = re.compile(r"\b(\d+)\s+(?:tests?\b|тест\w*)", re.IGNORECASE)
+# pytest's own summary, when `-q` is not doubled by `addopts`.
+TOTAL = re.compile(r"(\d+)\s+tests?\s+collected", re.IGNORECASE)
+# With `addopts = "-q"` and an explicit `-q`, pytest runs at `-qq` and omits the
+# total, printing one "tests/test_foo.py: 12" line per file instead.
+PER_FILE = re.compile(r"^\S+\.py:\s*(\d+)$")
+
+
+def collected_total() -> tuple[int, str]:
+    """Return (total, raw output tail) for a collection-only pytest run."""
+    result = subprocess.run(
+        COLLECT,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=60,
+        check=False,
+    )
+    output = (result.stdout or "") + (result.stderr or "")
+    lines = [line.strip() for line in output.splitlines() if line.strip()]
+    tail = "\n".join(lines[-15:])
+    assert result.returncode == 0, f"pytest --collect-only failed:\n{tail}"
+
+    if not lines:
+        raise AssertionError("pytest --collect-only produced no output")
+
+    summary = TOTAL.search(lines[-1])
+    if summary:
+        return int(summary.group(1)), tail
+
+    per_file = [int(match.group(1)) for line in lines if (match := PER_FILE.match(line))]
+    if per_file:
+        return sum(per_file), tail
+
+    raise AssertionError(f"cannot parse collected total;\nraw output tail:\n{tail}")
+
+
+@pytest.mark.skipif(shutil.which("uv") is None, reason="uv is unavailable")
+def test_readme_test_count_matches_collected_total() -> None:
+    total, tail = collected_total()
+    stated = [int(n) for n in STATED_COUNT.findall(README.read_text(encoding="utf-8"))]
+    assert stated, "README.md states no test count (expected e.g. '147 tests')"
+
+    mismatched = sorted({n for n in stated if n != total})
+    assert not mismatched, (
+        f"README.md states {mismatched} tests; pytest collected {total}.\n"
+        f"raw output tail:\n{tail}"
+    )

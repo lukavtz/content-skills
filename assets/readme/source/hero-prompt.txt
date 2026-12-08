@@ -1,0 +1,4 @@
+A wide cinematic hero banner for a content-operations developer tool: a single warm amber filament looping through seven small glowing nodes on a near-black background, fine film grain, editorial tech aesthetic, left third empty for typography, no text, no letters, no logos, no people.
+Dark near-black (#0A0B0D) background, one continuous amber (#F0A03C) light path forming a loop, seven nodes, shallow depth of field, high contrast, restrained, premium technical product banner, 3:1 aspect ratio, no text anywhere.
+model: gpt-image-2
+generated: 2172x724
