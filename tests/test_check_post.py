@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from tools.check_post import Violation, check
-from tools.specs import load
+from tools.specs import SpecError, load
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "specs.json"
@@ -78,7 +78,8 @@ def test_missing_character_limit_never_silently_passes(tmp_path):
     broken = tmp_path / "broken.json"
     broken.write_text(json.dumps(data), encoding="utf-8")
     result = run_cli(
-        "--platform", "alpha", "--specs", str(broken), "--text-file", str(FIXTURE)
+        "--platform", "alpha", "--specs", str(broken), "--allow-custom-specs",
+        "--text-file", str(FIXTURE),
     )
     assert result.returncode == 2
     assert b"alpha" in result.stderr
@@ -88,7 +89,7 @@ def test_missing_character_limit_never_silently_passes(tmp_path):
 def test_missing_specs_file_exits_2_without_traceback(tmp_path):
     result = run_cli(
         "--platform", "alpha", "--specs", str(tmp_path / "absent.json"),
-        "--text-file", str(FIXTURE),
+        "--allow-custom-specs", "--text-file", str(FIXTURE),
     )
     assert result.returncode == 2
     assert b"Traceback" not in result.stderr
@@ -159,12 +160,14 @@ def shipped():
         ("tiktok", "video", "caption", 2200),
         ("tiktok", "carousel", "title", 90),
         ("youtube", "short", "title", 100),
+        ("youtube", "long", "title", 100),
         ("youtube", "long", "description", 5000),
     ],
 )
 def test_shipped_limits_accept_at_limit_and_reject_one_over(platform, fmt, key, maximum):
     specs_data = shipped()
-    at_limit = check(specs_data, platform, fmt, "x" * maximum)
+    at_limit = [v for v in check(specs_data, platform, fmt, "x" * maximum)
+                if v.limit_key == key]
     assert at_limit == [], (platform, fmt, key, at_limit)
 
     violations = check(specs_data, platform, fmt, "x" * (maximum + 1))
@@ -172,3 +175,212 @@ def test_shipped_limits_accept_at_limit_and_reject_one_over(platform, fmt, key, 
     assert len(mine) == 1, (platform, fmt, key, violations)
     assert mine[0].actual == maximum + 1
     assert mine[0].maximum == maximum
+
+
+# --- a long-form YouTube title is a checked limit ---
+
+
+def test_shipped_long_form_title_caps_at_100():
+    specs_data = shipped()
+    assert check(specs_data, "youtube", "long", "x" * 100) == []
+    violations = check(specs_data, "youtube", "long", "x" * 101)
+    assert [(v.limit_key, v.actual, v.maximum) for v in violations] == [
+        ("title", 101, 100)
+    ]
+
+
+def test_long_form_title_cli_exits_1_over_100(tmp_path):
+    title = tmp_path / "title.txt"
+    title.write_text("x" * 101, encoding="utf-8")
+    over = run_cli("--platform", "youtube", "--format", "long", "--text-file", str(title))
+    assert over.returncode == 1
+    assert b"title" in over.stdout
+
+    title.write_text("x" * 100, encoding="utf-8")
+    at_limit = run_cli(
+        "--platform", "youtube", "--format", "long", "--text-file", str(title)
+    )
+    assert at_limit.returncode == 0
+
+
+def test_short_format_has_no_description_limit():
+    # the mismatch the review asked about: a Short checks its title, never a description
+    assert "description" not in shipped()["platforms"]["youtube"]["formats"]["short"]["limits"]
+
+
+# --- counting unit: the limit record decides, not a global rule ---
+
+
+def _counting_specs(counting):
+    return {
+        "platforms": {
+            "emoji": {
+                "limits": {
+                    "post_text": {
+                        "value": 10,
+                        "unit": "characters",
+                        "counting": counting,
+                        "source": ["https://example.com/emoji"],
+                        "verified": "2026-12-07",
+                    }
+                }
+            }
+        }
+    }
+
+
+def test_utf16_counting_rejects_text_that_fits_in_code_points():
+    text = "😀" * 6  # 6 code points, 12 UTF-16 code units
+    assert check(_counting_specs("codepoints"), "emoji", None, text) == []
+    violations = check(_counting_specs("utf16"), "emoji", None, text)
+    assert [(v.limit_key, v.actual, v.maximum) for v in violations] == [
+        ("post_text", 12, 10)
+    ]
+
+
+def test_utf8_counting_rejects_text_that_fits_in_code_points():
+    text = "😀" * 4  # 4 code points, 16 UTF-8 bytes
+    assert check(_counting_specs("codepoints"), "emoji", None, text) == []
+    violations = check(_counting_specs("utf8"), "emoji", None, text)
+    assert [(v.limit_key, v.actual, v.maximum) for v in violations] == [
+        ("post_text", 16, 10)
+    ]
+
+
+def test_shipped_tiktok_counts_utf16_and_threads_counts_utf8():
+    specs_data = shipped()
+    assert check(specs_data, "tiktok", "video", "😀" * 1100) == []
+    violations = check(specs_data, "tiktok", "video", "😀" * 1101)
+    assert [(v.limit_key, v.actual) for v in violations] == [("caption", 2202)]
+
+    assert check(specs_data, "threads", "post", "😀" * 125) == []
+    violations = check(specs_data, "threads", "post", "😀" * 126)
+    assert [(v.limit_key, v.actual) for v in violations] == [("post_text", 504)]
+
+
+def test_unknown_counting_value_fails_shape_validation(tmp_path):
+    data = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    data["platforms"]["alpha"]["limits"]["post_text"]["counting"] = "utf7"
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(SpecError):
+        load(bad)
+
+
+# --- count limits: hashtags are counted, other count keys fail closed ---
+
+
+def test_shipped_tiktok_hashtags_exit_1_over_five(tmp_path):
+    caption = tmp_path / "caption.txt"
+    caption.write_text(" ".join(f"#tag{i}" for i in range(5)), encoding="utf-8")
+    assert (
+        run_cli("--platform", "tiktok", "--format", "video", "--text-file", str(caption))
+        .returncode
+        == 0
+    )
+
+    caption.write_text(" ".join(f"#tag{i}" for i in range(6)), encoding="utf-8")
+    over = run_cli("--platform", "tiktok", "--format", "video", "--text-file", str(caption))
+    assert over.returncode == 1
+    assert b"hashtags" in over.stdout
+
+
+def test_hashtag_count_skips_glued_marks():
+    specs_data = {
+        "platforms": {
+            "t": {
+                "limits": {
+                    "hashtags": {
+                        "value": 1,
+                        "unit": "count",
+                        "source": ["https://example.com/t"],
+                        "verified": "2026-12-07",
+                    }
+                }
+            }
+        }
+    }
+    assert check(specs_data, "t", None, "a#glued ##twice #ok") == []
+    violations = check(specs_data, "t", None, "#one #two")
+    assert [(v.limit_key, v.actual, v.maximum) for v in violations] == [
+        ("hashtags", 2, 1)
+    ]
+
+
+def test_unimplemented_count_limit_exits_2_naming_the_key(tmp_path):
+    data = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    data["platforms"]["alpha"]["limits"]["files_per_post"] = {
+        "value": 10,
+        "unit": "count",
+        "source": ["https://example.com/alpha"],
+        "verified": "2026-12-07",
+    }
+    custom = tmp_path / "count.json"
+    custom.write_text(json.dumps(data), encoding="utf-8")
+    result = run_cli(
+        "--platform", "alpha", "--specs", str(custom), "--allow-custom-specs",
+        "--text-file", str(FIXTURE),
+    )
+    assert result.returncode == 2
+    assert b"files_per_post" in result.stderr
+    assert b"Traceback" not in result.stderr
+
+
+# --- the specs file in force is printed, and off-repo specs need a flag ---
+
+
+def test_specs_path_is_printed_on_pass_and_failure(tmp_path):
+    text_file = tmp_path / "draft.txt"
+    text_file.write_text("x" * 100, encoding="utf-8")
+    passed = run_cli(
+        "--platform", "alpha", "--specs", str(FIXTURE), "--text-file", str(text_file)
+    )
+    assert passed.returncode == 0
+    assert str(FIXTURE.resolve()).encode() in passed.stderr
+
+    text_file.write_text("x" * 101, encoding="utf-8")
+    failed = run_cli(
+        "--platform", "alpha", "--specs", str(FIXTURE), "--text-file", str(text_file)
+    )
+    assert failed.returncode == 1
+    assert str(FIXTURE.resolve()).encode() in failed.stderr
+
+
+def test_specs_outside_repository_requires_allow_flag(tmp_path):
+    custom = tmp_path / "custom.json"
+    custom.write_text(FIXTURE.read_text(encoding="utf-8"), encoding="utf-8")
+    text_file = tmp_path / "draft.txt"
+    text_file.write_text("x" * 100, encoding="utf-8")
+
+    refused = run_cli(
+        "--platform", "alpha", "--specs", str(custom), "--text-file", str(text_file)
+    )
+    assert refused.returncode == 2
+    assert b"allow-custom-specs" in refused.stderr
+
+    allowed = run_cli(
+        "--platform", "alpha", "--specs", str(custom), "--allow-custom-specs",
+        "--text-file", str(text_file),
+    )
+    assert allowed.returncode == 0
+    assert str(custom.resolve()).encode() in allowed.stderr
+
+
+def test_trailing_newline_is_not_counted(tmp_path):
+    """A file saved by an editor ends with a newline the platform never receives."""
+    draft = tmp_path / "draft.txt"
+    draft.write_text("x" * 4096 + "\n", encoding="utf-8")
+    result = run_cli("--platform", "telegram", "--text-file", str(draft))
+    assert result.returncode == 0, result.stderr
+
+    draft.write_text("x" * 4097 + "\n", encoding="utf-8")
+    result = run_cli("--platform", "telegram", "--text-file", str(draft))
+    assert result.returncode == 1
+    assert b"4097" in result.stdout
+
+
+def test_crlf_trailing_newline_is_not_counted(tmp_path):
+    draft = tmp_path / "draft.txt"
+    draft.write_bytes(("x" * 500 + "\r\n").encode("utf-8"))
+    result = run_cli("--platform", "threads", "--text-file", str(draft))
+    assert result.returncode == 0, result.stderr

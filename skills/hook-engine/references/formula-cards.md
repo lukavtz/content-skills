@@ -119,8 +119,9 @@ Fails:     the behaviour is broad enough that anyone nods; or the call-out turns
 
 ## F6 · Cut Mid-Action
 
-**Mechanism.** Enter a real scene at its highest tension and refuse the setup. An unfinished moment
-pulls harder than a finished claim.
+**Mechanism.** Enter a real scene at its highest tension and refuse the setup. An unfinished task is a
+return prompt, not a memory device: people tend to resume, not to remember it better
+(docs/research/growth-loops.md#2-hook-mechanics).
 
 **Goal.** Completion.
 

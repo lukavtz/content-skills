@@ -56,9 +56,17 @@ def test_valid_fixture_skill_is_clean() -> None:
     assert vs.validate_document(FIXTURES / "valid-skill" / "SKILL.md") == []
 
 
-def test_empty_tree_is_clean(tmp_path: Path) -> None:
-    (tmp_path / "skills").mkdir()
-    assert vs.validate_tree(tmp_path / "skills") == []
+def test_empty_tree_is_rejected(tmp_path: Path) -> None:
+    root = tmp_path / "skills"
+    root.mkdir()
+    with pytest.raises(ValueError, match="no skills found under"):
+        vs.validate_tree(root)
+    assert vs.validate_tree(root, require_nonempty=False) == []
+
+def test_missing_root_is_rejected(tmp_path: Path) -> None:
+    missing = tmp_path / "skills"
+    with pytest.raises(ValueError, match="is not a directory"):
+        vs.validate_tree(missing)
 
 
 def test_fm_parse_apostrophe(tmp_path: Path) -> None:
@@ -223,10 +231,17 @@ def test_validate_tree_fixture_codes_and_paths() -> None:
     assert findings == sorted(findings, key=lambda f: (f.path, f.code))
 
 
-def test_cli_clean_empty_root(tmp_path: Path, capsys) -> None:
+def test_cli_empty_root_exit_2(tmp_path: Path, capsys) -> None:
     (tmp_path / "skills").mkdir()
-    assert vs.main([str(tmp_path / "skills")]) == 0
-    assert capsys.readouterr().out == ""
+    assert vs.main([str(tmp_path / "skills")]) == 2
+    assert "error: no skills found under" in capsys.readouterr().err
+
+def test_cli_missing_root_exit_2(tmp_path: Path, capsys) -> None:
+    missing = tmp_path / "nope"
+    assert vs.main([str(missing)]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert f"error: {missing} is not a directory" in captured.err
 
 
 def test_cli_findings_sorted_exit_1(capsys) -> None:
@@ -254,3 +269,88 @@ def test_cli_missing_yaml_exit_3(tmp_path: Path, monkeypatch, capsys) -> None:
 def test_loads_strict_records_parse_failure() -> None:
     vs.validate_tree(FIXTURES)
     assert any(f.code == "FM_PARSE" for f in vs.LOADS_STRICT)
+
+@pytest.mark.parametrize(
+    ("code", "sentence"),
+    [
+        ("SAFETY_AUTOPUBLISH", "Publish automatically once the draft is ready."),
+        ("SAFETY_CREDENTIALS", "Store the session cookie beside the draft."),
+        ("SAFETY_SCRAPING", "Scrape private messages of competing channels."),
+        ("SAFETY_FAKE_ENGAGEMENT", "Buy followers to seed the account."),
+    ],
+)
+def test_safety_pattern(tmp_path: Path, code: str, sentence: str) -> None:
+    skill_dir = make_skill(tmp_path, "safety", text_body=body(extra=(sentence,)))
+    finding = only(findings_for(skill_dir), code)
+    assert finding.path.endswith("safety/SKILL.md")
+    assert "safety rule violated" in finding.message
+
+@pytest.mark.parametrize(
+    ("code", "sentence"),
+    [
+        ("SAFETY_AUTOPUBLISH", "Never publish automatically; ask the operator first."),
+        ("SAFETY_CREDENTIALS", "Never hand over a session cookie."),
+        ("SAFETY_SCRAPING", "We do not scrape private messages of anyone."),
+        ("SAFETY_FAKE_ENGAGEMENT", "Do not buy followers."),
+    ],
+)
+def test_safety_pattern_negated_is_clean(tmp_path: Path, code: str, sentence: str) -> None:
+    skill_dir = make_skill(tmp_path, "negated", text_body=body(extra=(sentence,)))
+    findings = findings_for(skill_dir)
+    assert not [f for f in findings if f.code == code]
+    assert findings == []
+
+def test_safety_pattern_in_frontmatter(tmp_path: Path) -> None:
+    skill_dir = make_skill(
+        tmp_path,
+        "fm-safety",
+        description="Use when the operator wants to publish automatically.",
+    )
+    finding = only(findings_for(skill_dir), "SAFETY_AUTOPUBLISH")
+    assert finding.path.endswith("fm-safety/SKILL.md")
+
+def test_ref_escaping_the_repo_dangles(tmp_path: Path) -> None:
+    skill_dir = make_skill(
+        tmp_path / "repo" / "skills",
+        "escape",
+        text_body=body(extra=("Read `../../../etc/passwd` first.",)),
+    )
+    finding = only(findings_for(skill_dir), "DANGLING_REF")
+    assert "../../../etc/passwd" in finding.message
+
+def test_absolute_windows_ref_dangles(tmp_path: Path) -> None:
+    skill_dir = make_skill(
+        tmp_path / "repo" / "skills",
+        "absolute",
+        text_body=body(extra=("Read `C:/Windows/win.ini` first.",)),
+    )
+    finding = only(findings_for(skill_dir), "DANGLING_REF")
+    assert "C:/Windows/win.ini" in finding.message
+
+def test_symlink_out_of_the_tree_is_not_followed(tmp_path: Path) -> None:
+    outside = tmp_path / "outside.md"
+    outside.write_text("# Outside\n", encoding="utf-8")
+    skill_dir = make_skill(
+        tmp_path / "repo" / "skills",
+        "symlink",
+        text_body=body(extra=("## References", "", "- `references/leak.md` — when leaking.")),
+    )
+    (skill_dir / "references").mkdir()
+    try:
+        (skill_dir / "references" / "leak.md").symlink_to(outside)
+    except OSError:
+        pytest.skip("platform refuses to create symlinks")
+    finding = only(findings_for(skill_dir), "DANGLING_REF")
+    assert "references/leak.md" in finding.message
+
+def test_bare_docs_ref_is_checked(tmp_path: Path) -> None:
+    text = body(extra=("Growth mechanics live in docs/research/missing.md for now.",))
+    skill_dir = make_skill(tmp_path, "bare-ref", text_body=text)
+    finding = only(findings_for(skill_dir), "DANGLING_REF")
+    assert "docs/research/missing.md" in finding.message
+
+def test_bare_ref_is_not_reported_twice(tmp_path: Path) -> None:
+    text = body(extra=("Read docs/research/missing.md and `docs/research/missing.md`.",))
+    skill_dir = make_skill(tmp_path, "bare-dedup", text_body=text)
+    finding = only(findings_for(skill_dir), "DANGLING_REF")
+    assert "docs/research/missing.md" in finding.message

@@ -40,11 +40,11 @@ release signal.
   patterns, duplicate-content rules. A post can pass every cap and still be removed.
 - **Media.** Image dimensions, file size, video duration, bitrate and aspect ratio are recorded in
   the data file but never evaluated by this tool against a text file.
-- **Counts.** `hashtags`, `files_per_post` and similar `count` limits are stored only; counting them
-  is not implemented.
-- **Encoding reality.** Threads counts emoji as UTF-8 bytes and TikTok's API counts UTF-16 runes.
-  This checker counts code points, so it can pass a draft the API rejects. The `note` on each
-  affected record says so; the gap is not enforced.
+- **Counts.** `hashtags` is counted (`#`-prefixed tokens). Any other `count`-unit key is
+  unimplemented and makes the run exit 2, so it cannot pass silently.
+- **Encoding reality.** Each record carries `counting` (`codepoints`, `utf16`, `utf8`); the
+  checker honours it. A record added without `counting` is counted in code points, which is wrong
+  for a platform that counts bytes or UTF-16 — set the field when you add the record.
 - **Rendering.** Where a client truncates, how a fold falls, how a title is ellipsised.
 - **Links and duplicates.** Unique-link caps, link-in-first-post rules, edit windows.
 

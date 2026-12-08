@@ -48,6 +48,11 @@ De-identification is a dial, not a switch. Turning it too far leaves text nobody
 | Syntactic anonymization | the name, the place, the employer, the amount | the span stops reading like real language, which is the whole asset; use only where the content identifies a private person |
 | Paraphrase | everything, including the evidence | this is no longer a quote and must encode as `[INFERENCE]`, not as evidence |
 
+A private message is not a public artifact. A DM, a closed group, or a paid chat may be read to
+find the pain, but its wording does not go into a published post without the author's explicit
+consent — ask them, in the thread, and keep the answer. Without consent, record the pain and mark
+the span `private, not quotable`.
+
 Default: keep the public handle for public artifacts. Use a pseudonym for a DM, a private group, or
 any comment by someone who is not publicly posting to an audience. Never invent, smooth, or
 reword a span to reduce identification — that produces a sentence nobody said and a brief that

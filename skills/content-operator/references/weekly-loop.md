@@ -27,24 +27,21 @@ Completion criteria:
 - Every trend card carries a go/no-go; "maybe" is not a decision.
 - The week's variable from step 1 is named in the brief.
 
-Artifact:
+Artifact — the brief file itself plus three week-level fields. The brief's own field set is
+canonical (`skills/audience-research/references/audience-brief-template.md`); do not restate it here,
+so the two cannot drift.
 
 ```yaml
-audience_brief:
-  week: <YYYY-Www>
-  variable: <the one thing this week tests>
-  audience:
-    segments: [<segment>]
-    repeated_pains: [<pain>]
-  language_bank:
-    - verbatim: <exact words>
-      source: <URL or export ref>
-  candidate_ideas:
-    - idea: <one line>
-      evidence: <verbatim ref or trend card id>
+week: <YYYY-Www>
+variable: <the one thing this week tests>
+brief_path: <path to the filled audience brief>
+candidate_ideas:
+  - idea: <one line>
+    evidence: <brief pain/quote ID, or trend card id>
 ```
 
-Fails when: a "verbatim" is a paraphrase, an idea has no evidence, or the variable is absent.
+Fails when: a "verbatim" is a paraphrase, an idea has no evidence, the variable is absent, or
+`brief_path` points at a file missing the brief's required fields.
 
 ## Stage 2 — Angle
 
@@ -103,17 +100,26 @@ hook_block:
   spoken: <line>
   on_screen: <line>
   visual: <what is in frame one>
+  promise: <the one thing the body owes the viewer>
   extracted_from: <the angle element it came from>
 beat_sheet:
-  - beat: <what happens>
+  - name: <canonical beat name — debt, stake, proof, re-hook, payoff, landing …>
+    start: <m:ss>
+    end: <m:ss>
+    loop: <opens|holds|closes> <which debt>
+    retention_target: <HOLD|CONCEDE|RECOVER>
+    on_screen: <what the eye gets at the beat's first second>
+    seam: <S1..S6 or none>
     pays_off: <hook promise>
-    retention_target: <target>
-  riskiest_beat: <beat>
-  rescue: <beat>
+  riskiest_beat: <beat name>
+  rescue: <beat name>
 ```
 
-Fails when: the hook could be swapped onto any topic, the beat sheet does not reference the hook, or
-the riskiest beat is unnamed.
+The six beat fields are `retention-script`'s, not this file's — that skill owns the canonical sheet
+and `tiktok-playbook`/`youtube-playbook` consume its names verbatim. Copy them, do not rename them.
+
+Fails when: the hook could be swapped onto any topic, the beat sheet does not reference the hook, the
+riskiest beat is unnamed, or a beat name is not one the canonical sheet defines.
 
 ## Stage 4 — Adapt
 

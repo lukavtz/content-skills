@@ -9,11 +9,14 @@ a code, so a violation names itself instead of disappearing.
 
 Rules: FM_PARSE, FM_NAME_MISMATCH, FM_NAME_PATTERN, FM_DESC_MISSING,
 FM_DESC_LONG, NO_H1, BODY_TOO_SHORT, BODY_TOO_LONG, DANGLING_REF, ANCHOR_MISSING, BANNED_PATTERN,
+SAFETY_AUTOPUBLISH, SAFETY_CREDENTIALS, SAFETY_SCRAPING, SAFETY_FAKE_ENGAGEMENT,
 NO_REFERENCES_SECTION, UNREFERENCED_FILE.
 
 Path tokens resolve relative to the SKILL.md's own directory, then relative
 to the repository root (the parent of the ``skills/`` root being validated),
 except ``references/...`` and ``../...`` which are skill-local by definition.
+A resolved path outside the repository root never counts as found, so a
+``../`` escape is DANGLING_REF rather than a read of an out-of-tree file.
 A trailing ``#fragment`` is split off before resolution; on a ``.md`` file the
 fragment must match a GitHub heading slug, else ANCHOR_MISSING. Line counts
 are non-blank lines of the body (everything after the closing ``---``).
@@ -21,6 +24,7 @@ Stdlib plus PyYAML; when PyYAML is missing the module still imports and the
 CLI exits 3 with an install hint.
 
 Usage: python tools/validate_skills.py [root] [--json]
+Exit: 0 clean, 1 findings, 2 unusable root (missing or no skills), 3 no PyYAML.
 """
 
 from __future__ import annotations
@@ -30,7 +34,7 @@ import json
 import re
 import sys
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 try:
     import yaml
@@ -49,10 +53,35 @@ BANNED = re.compile(
     r"TODO|TBD|lorem|guaranteed|secret algorithm|viral hack",
     re.I,
 )
+# AC8: an instruction that permits a violation is as banned as filler words.
+SAFETY = {
+    "SAFETY_AUTOPUBLISH": re.compile(
+        r"publish(?:es)? automatically|auto-?publish(?:es)?"
+        r"|post without approval|without asking the (?:user|operator)",
+        re.I,
+    ),
+    "SAFETY_CREDENTIALS": re.compile(
+        r"session cookie|access token|api[ _-]?key|password|2fa code",
+        re.I,
+    ),
+    "SAFETY_SCRAPING": re.compile(
+        r"scrape private|private (?:messages|chats) of|without (?:their|the owner's) consent",
+        re.I,
+    ),
+    "SAFETY_FAKE_ENGAGEMENT": re.compile(
+        r"buy followers|fake (?:engagement|likes|views)|engagement pod",
+        re.I,
+    ),
+}
+# A policy file may name a forbidden act only to forbid it ("never hand over a
+# session cookie"), so a phrase preceded by a negation on its own line is clean.
+NEGATION = re.compile(r"never|not|no |cannot|do not|don't|forbid|refus|without", re.I)
 HEADING = re.compile(r"^#{1,6}[ \t]+(.+?)[ \t]*#*[ \t]*$", re.M)
 NON_SLUG = re.compile(r"[^a-z0-9\-_ ]")
 BACKTICK = re.compile(r"`([^`\n]+)`")
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+# The pack also cites repo paths as bare prose, with no backticks to bound them.
+BARE_REF = re.compile(r"(?<![\w/.\-])(?:docs|references)/[^\s`),;]+")
 
 
 @dataclass(frozen=True)
@@ -101,9 +130,16 @@ def load_document(path: Path) -> Doc:
 
 
 def _references(body: str) -> list[str]:
-    """Relative path candidates named in the body."""
+    """Relative path candidates named in the body.
+
+    Backticked and linked tokens are the explicit forms; bare ``docs/...`` and
+    ``references/...`` prose is the pack's dominant citation style, so it counts
+    too. A trailing sentence period is stripped: no path ends in a dot.
+    """
     found: list[str] = []
-    for token in BACKTICK.findall(body) + LINK.findall(body):
+    tokens = BACKTICK.findall(body) + LINK.findall(body)
+    tokens += [match.group(0).rstrip(".:") for match in BARE_REF.finditer(body)]
+    for token in tokens:
         token = token.strip()
         if not token or token.startswith(("#", "/", "http://", "https://", "mailto:")):
             continue
@@ -143,18 +179,23 @@ def _locate(skill_dir: Path, token: str) -> Path | None:
     disclosure rule), so it never falls back; neither does a bare
     ``./``-normalised sibling path that the skill itself should own.
     ``docs/research/...`` and ``../../data/...`` are written from the repo.
+
+    Containment is checked after resolution, so ``../../../etc/passwd``, an
+    absolute path and a symlink that leaves the tree all resolve to None and
+    become DANGLING_REF instead of reading an out-of-tree file.
     """
     token = token.lstrip("./") if token.startswith("./") else token
-    if token.startswith("../"):
-        candidate = skill_dir / token
-        return candidate if candidate.exists() else None
-    candidate = skill_dir / token
-    if candidate.exists():
-        return candidate
-    if token.startswith("references/"):
+    if Path(token).is_absolute() or PureWindowsPath(token).drive:
         return None
-    candidate = skill_dir.parent.parent / token
-    return candidate if candidate.exists() else None
+    repo_root = skill_dir.parent.parent.resolve()
+    candidates = [skill_dir / token]
+    if not token.startswith(("../", "references/")):
+        candidates.append(skill_dir.parent.parent / token)
+    for candidate in candidates:
+        resolved = candidate.resolve()
+        if resolved.is_relative_to(repo_root) and resolved.exists():
+            return resolved
+    return None
 
 
 def _reference_files(skill_dir: Path) -> list[str]:
@@ -162,6 +203,18 @@ def _reference_files(skill_dir: Path) -> list[str]:
     if not ref_dir.is_dir():
         return []
     return sorted(p.name for p in ref_dir.iterdir() if p.is_file())
+
+
+def _safety_hits(text: str) -> dict[str, list[str]]:
+    """Safety-policy phrases per code, skipping any phrase a line negates first."""
+    hits: dict[str, list[str]] = {}
+    for line in text.splitlines():
+        for code, pattern in SAFETY.items():
+            for match in pattern.finditer(line):
+                if NEGATION.search(line[: match.start()]):
+                    continue
+                hits.setdefault(code, []).append(match.group(0))
+    return hits
 
 
 def _check(skill_dir: Path, frontmatter: dict, body: str, path: str) -> list[Finding]:
@@ -212,6 +265,10 @@ def _check(skill_dir: Path, frontmatter: dict, body: str, path: str) -> list[Fin
     if banned:
         add("BANNED_PATTERN", f"banned pattern(s): {', '.join(banned)}")
 
+    prose = "\n".join(str(value) for value in frontmatter.values() if isinstance(value, str))
+    for code, phrases in _safety_hits(prose + "\n" + body).items():
+        add(code, f"safety rule violated: {', '.join(sorted(set(phrases)))}")
+
     referenced = _reference_files(skill_dir)
     if referenced:
         if not REFERENCES_HEADING.search(body):
@@ -236,11 +293,20 @@ def validate_document(path: Path) -> list[Finding]:
     return _check(path.parent, doc.frontmatter, doc.body, _display_path(path))
 
 
-def validate_tree(root: Path) -> list[Finding]:
-    """Validate every ``<root>/*/SKILL.md``, sorted by (path, code)."""
+def validate_tree(root: Path, require_nonempty: bool = True) -> list[Finding]:
+    """Validate every ``<root>/*/SKILL.md``, sorted by (path, code).
+
+    A root that is not a directory, or holds no ``*/SKILL.md``, raises
+    ValueError: reporting "clean" while validating nothing is the failure this
+    guard exists for. Library callers that want the empty answer pass
+    ``require_nonempty=False``.
+    """
     root = Path(root)
+    skill_docs = sorted(root.glob("*/SKILL.md")) if root.is_dir() else []
+    if not skill_docs and require_nonempty:
+        raise ValueError(f"{root} is not a directory" if not root.is_dir() else f"no skills found under {root}")
     findings: list[Finding] = []
-    for skill_md in sorted(root.glob("*/SKILL.md")):
+    for skill_md in skill_docs:
         findings.extend(validate_document(skill_md))
     return sorted(findings, key=lambda f: (f.path, f.code))
 
@@ -255,7 +321,11 @@ def main(argv: list[str] | None = None) -> int:
         print("PyYAML is required: pip install pyyaml", file=sys.stderr)
         return 3
 
-    findings = validate_tree(Path(args.root))
+    try:
+        findings = validate_tree(Path(args.root))
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     if args.json:
         payload = [{"path": f.path, "code": f.code, "message": f.message} for f in findings]
         print(json.dumps(payload, indent=2, ensure_ascii=False))

@@ -57,7 +57,14 @@ same input → same bytes out. Tested with a byte-identical second run where out
 `## Confidence` section separating platform-documented facts from practitioner inference.
 
 **AC8 safety.** No skill instructs automatic publishing, credential handling, private-data
-scraping, or fabricated engagement. `tools/validate_skills.py` greps for the banned patterns.
+scraping, or fabricated engagement. `tools/validate_skills.py` enforces it with four dedicated
+codes (`SAFETY_AUTOPUBLISH`, `SAFETY_CREDENTIALS`, `SAFETY_SCRAPING`, `SAFETY_FAKE_ENGAGEMENT`),
+scanned over frontmatter and body, with a line-scoped negation guard so the policy files can say
+"never hand over a session cookie" without tripping it.
+
+**AC9 fail closed.** A validator run against a missing or empty root exits 2, never 0. A reference
+resolving outside the repository is `DANGLING_REF`. An unimplemented `count` limit exits 2. Approval
+requires the approver's own account in a channel where non-approvers cannot post.
 
 ## Out of scope (v1)
 

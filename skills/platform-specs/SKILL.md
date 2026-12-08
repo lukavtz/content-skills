@@ -23,9 +23,11 @@ judges the draft. A caption that fits is still a bad caption; this skill only gu
 be rejected for length, and that the number it was checked against can be re-verified by opening
 its source URL.
 
-Character counts are Unicode code points (Python `len(str)`). An emoji written with one code point
-counts once; a flag or a combining sequence counts once per code point. No UTF-16 halves, no bytes,
-no grapheme clusters.
+Counting is per record, because platforms disagree: `counting: codepoints` (default) is Python
+`len(str)`, `utf16` counts UTF-16 code units as TikTok's API does, `utf8` counts bytes as Threads
+does. A record that omits `counting` is counted in code points. A trailing newline in the draft file
+is dropped, because the platform never receives it. `count` limits (`hashtags`) are evaluated;
+any other `count` key is unimplemented and exits 2 rather than passing.
 
 ## When this fires
 

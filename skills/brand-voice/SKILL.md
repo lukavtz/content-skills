@@ -27,10 +27,9 @@ fail, so nothing changes. An adjective list is not a weak voice profile; it is n
 
 - A draft was rejected with "this does not sound like us" and nobody can name the rule it broke.
 - A channel starts, or a second writer joins and needs the voice without reading the archive.
-- Another skill is about to draft and `voice.md` is missing, or its drift log is older than the
-  operator's last change of format or speaker: `hook-engine`, `retention-script`,
-  `telegram-channel`, `tiktok-playbook`, `youtube-playbook`, `threads-playbook` read `voice.md`
-  before they write.
+- Another skill is about to draft and `voice.md` is missing or stale: `hook-engine`,
+  `retention-script`, `telegram-channel`, `tiktok-playbook`, `youtube-playbook`, `threads-playbook`
+  all read it before they write.
 - A post broke a recorded rule, was approved anyway, and the channel is satisfied with it.
 
 Not for collecting how the audience talks: that is `audience-research`, whose words are not the
@@ -51,11 +50,10 @@ Seven measured blocks plus a confidence field, each mapped to a check below.
 | Vocabulary | terms the author keeps, alternates the author avoids, the lowest hit count across samples | C9 |
 | Banned patterns | patterns with no occurrence in the samples, each with a replacement | C10 |
 
-`confidence` is decided, not felt: `thin` when a published format has no sample or a rule cites
-none; `solid` when every format is sampled and every rule cites a sample ID; `strong` when every
-rule also passes on every sample and a second extractor reproduced the banned list. The file to
-copy and fill is `references/voice-profile-template.md`; it holds the full row set per block.
-Skeleton:
+`confidence` is decided, not felt: `thin` when a published format has no sample; `solid` when every
+format is sampled and every rule cites a sample ID; `strong` when every rule also passes on every
+sample and a second extractor reproduced the banned list. Copy and fill
+`references/voice-profile-template.md`. Skeleton:
 
 ```markdown
 ---
@@ -179,6 +177,9 @@ name, pass or fail, the offending span quoted.
 - A draft is releasable only when every check passes. A check that does not apply is recorded as
   not-applicable with its reason, never skipped. Clear a failure by editing the draft, never by
   widening the profile.
+- **Enforcement is gated on `confidence`.** At `thin` every check is advisory — report failures, do
+  not block; at `solid` or `strong` they block. A one-post profile that blocks its own author's
+  next post is a bug in the profile, not a finding about the draft.
 - A sample that fails a rule proves it overfit the set: move that sample into `## Exceptions`
   with its ID, or restate the rule as a range, then re-run over everything.
 - Voice checks are not claim checks: a draft can pass every one and still be false, off-topic or

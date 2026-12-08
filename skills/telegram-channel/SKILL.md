@@ -35,8 +35,9 @@ it as upside, never as the plan.
 Two consequences set the whole skill. A view is not a reader: Telegram counts forwarded copies and
 re-counts a returning reader after roughly four days, so the counter keeps moving for days —
 docs/research/telegram.md#1-what-mechanically-drives-reach-inside-telegram. And the audience that
-matters is small: median post reach in a 200-channel Russian sample was 6.9–8.4% of subscribers,
-with only 5 of 200 above 30% — docs/research/telegram.md#numbers-table. A channel reaching half
+matters is small: in a 200-channel Russian sample (practitioner data, not a platform figure) median
+post reach was 6.9–8.4% of subscribers, with only 5 of 200 above 30% —
+docs/research/telegram.md#3-growth-mechanics-that-actually-work-in-2026. A channel reaching half
 its list is an outlier. Every rule below is written for the people who still open the channel.
 
 This is a channel skill, not a bot skill. Bot development is a separate product, and the upstream

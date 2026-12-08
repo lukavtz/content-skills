@@ -45,9 +45,9 @@ section below opens with its full anchor.
 - A repurposed video works elsewhere and dies here — different surface, different completion math.
 - The operator is about to add hashtags, a trending sound or "wait for it" copy out of habit.
 
-Not for the body's order (`retention-script`, whose beat names are the only ones the brief uses)
-or the opening line (`hook-engine`). This skill decides what surrounds the opening and what gets
-filmed.
+Not for the body's order (`retention-script`, whose beat names are the only ones the brief uses),
+the opening line (`hook-engine`), or caption-and-link distribution on Telegram (`telegram-channel`).
+This skill decides what surrounds the opening and what gets filmed.
 
 ## Inputs
 
@@ -108,7 +108,7 @@ moves a boundary, has forked the structure and must be rejected.
 
 | Column | Holds | Check |
 |---|---|---|
-| Beat | the `retention-script` name: Debt, Stake, Partial answer, Complication, Payoff, Landing (60 s adds Promise and proof stub, First proof, Re-hook, Escalation, Countercase) | exact name, no synonyms |
+| Beat | the `retention-script` name for the runtime: 30 s — Debt, Stake, Partial answer, Complication, Payoff, Landing; 60 s — Debt, Promise and proof stub, First proof, Re-hook, Escalation, Countercase, Payoff, Landing | exact name, no synonyms |
 | Seconds | the beat's start and end, verbatim from the sheet | rows sum to the runtime, no gap |
 | In frame | the one thing the eye gets at the beat's first second | differs from the row above (seam S3) |
 | Spoken line | the words said, one breath, figures pronounced | not a copy of the on-screen text |

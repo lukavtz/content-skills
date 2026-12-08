@@ -50,11 +50,12 @@
         "caption": {
           "value": 2200,
           "unit": "characters",
+          "counting": "utf16",
           "source": [
             "https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post"
           ],
           "verified": "2026-12-07",
-          "note": "Content Posting API counts UTF-16 runes, so an emoji or an astral character costs 2 there and 1 in this code-point check. An in-app cap of 4,000 is widely reported but no TikTok page states it."
+          "note": "Content Posting API counts UTF-16 code units, so an emoji or an astral character costs 2 there and 1 in code points; this record is counted as utf16 to match. An in-app cap of 4,000 is widely reported but no TikTok page states it."
         },
         "hashtags": {
           "value": 5,
@@ -83,6 +84,7 @@
             "caption": {
               "value": 2200,
               "unit": "characters",
+              "counting": "utf16",
               "source": [
                 "https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post"
               ],
@@ -124,7 +126,7 @@
             "https://support.google.com/youtube/answer/12948449"
           ],
           "verified": "2026-12-07",
-          "note": "The description field. A title is the tighter text cap and lives on the formats below, so a title-only draft is checked with --format short."
+          "note": "The description field. A title is the tighter text cap and lives on the formats below, so a title-only draft is checked with --format short or --format long."
         },
         "hashtags": {
           "value": 60,
@@ -161,6 +163,15 @@
         },
         "long": {
           "limits": {
+            "title": {
+              "value": 100,
+              "unit": "characters",
+              "source": [
+                "https://support.google.com/youtube/answer/57407"
+              ],
+              "verified": "2026-12-07",
+              "note": "A long-form title; the same 100-character cap as a Short's title."
+            },
             "description": {
               "value": 5000,
               "unit": "characters",
@@ -189,11 +200,12 @@
         "post_text": {
           "value": 500,
           "unit": "characters",
+          "counting": "utf8",
           "source": [
             "https://developers.facebook.com/documentation/threads/overview.md"
           ],
           "verified": "2026-12-07",
-          "note": "The API counts emoji as UTF-8 bytes against 500, so this code-point check can pass a draft the API rejects. The 10,000-character text attachment is a separate artifact."
+          "note": "The API counts emoji as UTF-8 bytes against 500; this record is counted as utf8 to match. The 10,000-character text attachment is a separate artifact."
         },
         "video_seconds": {
           "value": 300,
@@ -210,6 +222,7 @@
             "post_text": {
               "value": 500,
               "unit": "characters",
+              "counting": "utf8",
               "source": [
                 "https://developers.facebook.com/documentation/threads/overview.md"
               ],

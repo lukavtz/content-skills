@@ -17,13 +17,12 @@ metadata:
 
 # Publishing ops
 
-Publication is the one step that cannot be undone by editing. A draft is free to rewrite; a post
-that went out to subscribers at the wrong time, on the wrong account, with the wrong link, has
-already spent the attention it was made to earn, and deleting it recovers nothing. So this skill
-holds the moment, with one rule: nothing enters the queue on the pack's own authority. A machine can
-check limits, compare a draft to a voice profile, and assemble a schedule. Only a human can say yes,
-in words they wrote for this revision. Everything upstream argues that the asset *may* ship; the
-approval argues that it *should*.
+Publication is the one step editing cannot undo. A post that went out at the wrong time, on the
+wrong account, with the wrong link has spent the attention it was made to earn. So this skill holds
+the moment, with one rule: nothing enters the queue on the pack's own authority. A machine can check
+limits, compare a draft to a voice profile and assemble a schedule; only a human can say yes, in
+words they wrote for this revision. Everything upstream argues the asset *may* ship; the approval
+argues that it *should*.
 
 ## When this fires
 
@@ -56,16 +55,20 @@ it as a pass. Scope decides more than operators expect: the same text passes at
 `platforms.telegram.limits.post_text` = 4,096 characters and fails as a media caption at
 `platforms.telegram.formats.caption.limits.caption` = 1,024 characters. Re-run after every edit.
 
-**2. Voice check.** Run `brand-voice`'s checks against the current `voice.md` and require a pass with
-no failing span. Neither report waives the other: a limit is a platform fact, a voice rule is the
-channel's own convention, and both must pass. If they disagree about the same text, the constraint
-check wins.
+**1b. Legal check, Russia only.** A Telegram channel above 10,000 subscribers carrying paid
+placement needs 149-FZ registry listing; advertising on an unlisted page is prohibited. The source
+is a secondary summary, so verify it before relying on it
+(docs/research/telegram.md#5-russian-language-specifics). Ask once per ad-bearing asset, record the
+answer on the card, refuse an ad from a channel that has not answered.
 
-**3. The approval card.** Assemble the card in `references/approval-card.md` and show it whole. It
-prints, in order: the final text exactly as it will publish, the platform, the format key, the limit
-verdict with actual count and cap, the media, the proposed time, and a diff naming every change
-since that human last saw this asset. Approving a card and then changing the text is the same
-failure as publishing without approval, one step later.
+**2. Voice check.** Run `brand-voice`'s checks against the current `voice.md`. Neither report waives
+the other — a limit is a platform fact, a voice rule is the channel's own convention — and if they
+disagree about the same text, the constraint check wins.
+
+**3. The approval card.** Assemble the card in `references/approval-card.md` and show it whole: the
+final text as it will publish, the platform, the format key, the limit verdict, the media, the time,
+and a diff naming every change since that human last saw the asset. Approving a card and then
+changing the text is the same failure as publishing without approval, one step later.
 
 **4. The approval record.** Write the yes into the queue entry before the entry is usable: who said
 it, in which channel, the verbatim words, the timestamp, and the revision hash of the text they were
@@ -73,11 +76,13 @@ shown. The record binds one human sentence to one exact revision.
 
 ### What counts as approval
 
-- A message from the named approver, in an approval channel the operator controls, accepting this
-  revision: "yes", "ship it", "approved for 09:00", or their own equivalent.
-- An acceptance naming a revision or a time, when the queue holds more than one revision of the
-  asset.
+- A message from the approver's **own account** in a channel where only they can post as themselves
+  — a one-to-one chat, or a group restricted to admins. A display name proves nothing. Refuse any
+  channel where non-approvers can post; that rule alone closes the impersonation path.
+- An acceptance naming a revision or a time, when the queue holds more than one revision.
 - A yes given after the last change to the text. The card's diff line is how the approver knows.
+- The record stores the approver's account ID and the message permalink, so the yes can be checked
+  later instead of trusted.
 
 ### What does not count
 
@@ -186,8 +191,7 @@ the habit for all four.
 
 **The delete-and-repost question.** Deleting a weak post and reposting it is not a reset. TikTok
 explicitly does not recommend duplicated content (`docs/research/tiktok.md#8-what-is-not-evidenced`),
-and the second upload starts cold with none of the first's history, carrying a duplicate signal and
-an audience that already saw it. Delete only for a reason that would make you delete a post nobody
+and the audience has already seen the first one. Delete only for a reason that would make you delete a post nobody
 had seen: wrong account, wrong information, safety or legal problem, a broken asset editing cannot
 fix. Record the delete against the queue entry. A post that merely underperformed keeps its place
 and its numbers — those numbers are the input to the next diagnosis.

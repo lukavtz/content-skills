@@ -3,8 +3,8 @@
 
 The schema is JSON Schema, and CI runs in an environment with no third-party
 validator, so the rules are transcribed here by the field they constrain:
-required keys, closed objects, positive integer values, the unit enum, the
-source pattern, the date format, and the ranking-signal enums. A limit that
+required keys, closed objects, positive integer values, the unit and counting
+enums, the source pattern, the date format, and the ranking-signal enums. A limit that
 loses its ``source`` is exactly the failure this exists to catch: prose that
 rots is invisible, a record without provenance is a number nobody can re-check.
 
@@ -26,13 +26,14 @@ from pathlib import Path
 DEFAULT_PATH = Path(__file__).resolve().parents[1] / "data" / "platform-specs.json"
 
 UNITS = {"characters", "bytes", "seconds", "count"}
+COUNTINGS = {"codepoints", "utf16", "utf8"}
 WEIGHTS = {"primary", "strong", "moderate", "weak", "negative"}
 EVIDENCE = {"documented", "practitioner"}
 SOURCE = re.compile(r"^(https?://\S+|docs/research/[a-z0-9-]+\.md#[a-z0-9-]+)$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 PLATFORM_KEYS = {"display_name", "limits", "formats", "ranking_signals"}
-LIMIT_KEYS = {"value", "unit", "source", "verified", "note"}
+LIMIT_KEYS = {"value", "unit", "counting", "source", "verified", "note"}
 FORMAT_KEYS = {"limits", "notes"}
 SIGNAL_KEYS = {"signal", "weight", "source", "evidence"}
 
@@ -58,6 +59,9 @@ def _check_limit(entry: object, where: str, add) -> None:
     unit = entry.get("unit", "characters")
     if not isinstance(unit, str) or unit not in UNITS:
         add(f"{where}.unit", f"must be one of {sorted(UNITS)}, got {unit!r}")
+    counting = entry.get("counting", "codepoints")
+    if not isinstance(counting, str) or counting not in COUNTINGS:
+        add(f"{where}.counting", f"must be one of {sorted(COUNTINGS)}, got {counting!r}")
     source = entry.get("source")
     if "source" in entry:
         if not isinstance(source, list) or not source:

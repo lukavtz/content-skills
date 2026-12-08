@@ -68,6 +68,22 @@ Stage order is not negotiable, but a stage can be re-entered. A failed check at 
 stage 4 or 3 — never to stage 6 — and only the failed asset is re-run. When a check failure is
 caused by the angle itself rather than by the execution, go back to stage 2 and say so.
 
+### First run, when there is nothing to research
+
+A channel with one post and no replies cannot pass stage 1: `audience-research` needs harvested
+artifacts and a pain needs two distinct authors, and `trend-radar` refuses to invent a trend. Do not
+fake a brief to unblock the loop. Run the bootstrap instead:
+
+1. `brand-voice` on the posts that exist. One sample gives a `thin` profile — it is advisory until
+   recalibration, not law (see `brand-voice`).
+2. Publish 3–5 pieces in the operator's existing voice, one variable at a time, and record the
+   platform's own numbers for each.
+3. Re-enter stage 1 once there are artifacts to read: the first comments, the first replies, the
+   first saves. That is the earliest honest brief.
+
+Until then, stages 2–7 run with the brief marked `thin`, and stage 7's diagnosis is limited to
+delivery questions (did it reach anyone at all) rather than audience questions.
+
 ## Router table
 
 Single source of truth for dispatch in this pack. Each skill's own "Not for X" line must name the
@@ -84,7 +100,7 @@ same sibling this table names in its last column.
 | 7 | `repurpose-matrix` | per-platform adaptation plan | one idea must ship to more than one platform | depth in a single platform's mechanics (the platform skill) |
 | 8 | `telegram-channel` | post + cadence plan | the asset ships to Telegram, or channel trust and cadence are the question | the other three platforms' mechanics |
 | 9 | `tiktok-playbook` | shooting brief | the asset ships to TikTok | caption-and-link distribution (`telegram-channel`) |
-| 10 | `youtube-playbook` | title, thumbnail, description, beat sheet | the asset ships to YouTube, Shorts or long-form | the other three platforms' mechanics |
+| 10 | `youtube-playbook` | title, thumbnail, description, upload settings (bound to `retention-script`'s beat names) | the asset ships to YouTube, Shorts or long-form | the beat order inside the video (`retention-script`) or the other three platforms' mechanics |
 | 11 | `threads-playbook` | post + reply plan | the asset ships to Threads | video-first mechanics (`tiktok-playbook`) |
 | 12 | `content-analytics` | diagnosis + next experiment | numbers came back and the operator cannot say why they moved | deciding what to make next (`content-operator`, stage 2) |
 | 13 | `publishing-ops` | approved queue entry | an asset passed every check and awaits a human yes | writing or checking the asset |

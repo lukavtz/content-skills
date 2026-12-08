@@ -24,7 +24,7 @@ analytics field names; `#2-video-length-vs-completion` for the length split.
 | Watch time / "time spent viewing" | seconds held per view | per view | **leads** |
 | Finish rate | share reaching the end, relative to length | views | **leads** |
 | Likes | taps | views | context only |
-| Comments | replies | views | leads weakly (text posts only) |
+| Comments | replies | views | leads weakly |
 | Shares | sends | views | lags follow by hours, leads follows by days |
 | Favourites (saves) | keeps | views | lags the leading pair, leads follows |
 | Profile visits | taps into the profile from the post | views | lags stay, leads follows |

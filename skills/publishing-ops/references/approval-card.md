@@ -70,13 +70,13 @@ PUBLISH AT  2026-12-08 09:00 MSK   (14h from now)
 
 --- END TEXT ---
 
-LIMITS      telegram/caption checked 2026-12-08 18:30
+LIMITS      telegram/caption checked 2026-12-07 19:00
             caption = 268/1024 characters  → within
 VOICE       pass against voice.md (updated 2026-12-03)
 MEDIA       1. media/2026-12-08-move.png  alt: "Два кадра рядом: подпись до и после"
-CHANGED     since you last saw this (2026-12-07 21:10):
+CHANGED     since you last saw this (2026-12-07 18:30, before the check):
             - last line changed from "Согласны?" to "Как у вас: сначала текст или сначала кадр?"
-            - link to the tool removed (was the 1,011th character)
+            - link to the tool removed (it read as a pitch in the last line)
 
 TO APPROVE  reply with "yes" for telegram-20261208-caption-move revision 9f2c1ab4
 TO REFUSE   reply "no" — the asset returns to stage 4 (adapt)

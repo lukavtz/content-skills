@@ -13,6 +13,7 @@ from pathlib import Path
 DEFAULT_SPECS_PATH = Path(__file__).resolve().parents[1] / "data" / "platform-specs.json"
 
 _UNITS = {"characters", "bytes", "seconds", "count"}
+_COUNTINGS = {"codepoints", "utf16", "utf8"}
 
 
 class SpecError(Exception):
@@ -41,6 +42,11 @@ def _check_limit(key: str, entry: object, where: str) -> None:
     )
     unit = entry.get("unit", "characters")
     _require(isinstance(unit, str) and unit in _UNITS, f"{where}.{key}: bad unit {unit!r}")
+    counting = entry.get("counting", "codepoints")
+    _require(
+        isinstance(counting, str) and counting in _COUNTINGS,
+        f"{where}.{key}: bad counting {counting!r}",
+    )
 
 
 def _check_limits(limits: object, where: str) -> None:
