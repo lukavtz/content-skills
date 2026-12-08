@@ -24,7 +24,8 @@ Stdlib plus PyYAML; when PyYAML is missing the module still imports and the
 CLI exits 3 with an install hint.
 
 Usage: python tools/validate_skills.py [root] [--json]
-Exit: 0 clean, 1 findings, 2 unusable root (missing or no skills), 3 no PyYAML.
+Exit: 0 clean, 1 findings, 2 unusable root (missing, no skills, or no
+``data/platform-specs.json``), 3 no PyYAML.
 """
 
 from __future__ import annotations
@@ -150,7 +151,8 @@ def _references(body: str) -> list[str]:
         token = token.strip()
         if not token or token.startswith(("#", "/", "http://", "https://", "mailto:")):
             continue
-        if any(ch in token for ch in ("<", ">", "*", "?", " ")):
+        # ``${CLAUDE_PLUGIN_ROOT}/tools/...`` is a shell variable, not a repo path.
+        if any(ch in token for ch in ("<", ">", "*", "?", " ")) or "${" in token:
             continue
         if "/" not in token and not token.startswith("."):
             continue
@@ -354,7 +356,13 @@ def main(argv: list[str] | None = None) -> int:
         return 3
 
     specs_path = Path(args.root).resolve().parent / "data" / "platform-specs.json"
-    specs = json.loads(specs_path.read_text(encoding="utf-8")) if specs_path.is_file() else None
+    if not specs_path.is_file():
+        print(
+            f"error: {specs_path} is missing, cited platform keys cannot be checked",
+            file=sys.stderr,
+        )
+        return 2
+    specs = json.loads(specs_path.read_text(encoding="utf-8"))
     try:
         findings = validate_tree(Path(args.root), specs=specs)
     except ValueError as exc:

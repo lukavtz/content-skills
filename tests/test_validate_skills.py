@@ -233,15 +233,27 @@ def test_validate_tree_fixture_codes_and_paths() -> None:
 
 def test_cli_empty_root_exit_2(tmp_path: Path, capsys) -> None:
     (tmp_path / "skills").mkdir()
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "platform-specs.json").write_text("{}", encoding="utf-8")
     assert vs.main([str(tmp_path / "skills")]) == 2
     assert "error: no skills found under" in capsys.readouterr().err
 
 def test_cli_missing_root_exit_2(tmp_path: Path, capsys) -> None:
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "platform-specs.json").write_text("{}", encoding="utf-8")
     missing = tmp_path / "nope"
     assert vs.main([str(missing)]) == 2
     captured = capsys.readouterr()
     assert captured.out == ""
     assert f"error: {missing} is not a directory" in captured.err
+
+def test_cli_missing_specs_exit_2(tmp_path: Path, capsys) -> None:
+    root = tmp_path / "repo" / "skills"
+    make_skill(root, "lonely")
+    assert vs.main([str(root)]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert str(tmp_path / "repo" / "data" / "platform-specs.json") in captured.err
 
 
 def test_cli_findings_sorted_exit_1(capsys) -> None:
@@ -367,6 +379,12 @@ def test_backticked_file_path_is_still_a_reference(tmp_path: Path) -> None:
     text = body(extra=("Read `references/missing.md` first.",))
     skill_dir = make_skill(tmp_path, "still-checked", text_body=text)
     assert only(findings_for(skill_dir), "DANGLING_REF").path.endswith("still-checked/SKILL.md")
+
+def test_plugin_root_token_is_not_a_reference(tmp_path: Path) -> None:
+    """`${CLAUDE_PLUGIN_ROOT}/tools/check_post.py` is a shell variable, not a repo path."""
+    text = body(extra=("Run `${CLAUDE_PLUGIN_ROOT}/tools/check_post.py` from the pack root.",))
+    skill_dir = make_skill(tmp_path, "plugin-root", text_body=text)
+    assert findings_for(skill_dir) == []
 
 
 def _specs() -> dict:

@@ -42,7 +42,8 @@ Four steps, fixed order, each a hard stop. A step that cannot complete sends the
 stage that can fix it, never forward around the gate.
 
 **1. Constraint check.** Run the checker on the exact bytes that will publish, in the exact scope
-that will carry them:
+that will carry them. From the pack root (`${CLAUDE_PLUGIN_ROOT}`) when installed as a plugin,
+otherwise from the repository root:
 
 ```sh
 python tools/check_post.py --platform telegram --format caption --text-file draft.txt
@@ -50,11 +51,10 @@ python tools/check_post.py --platform tiktok --format video --key hashtags --tex
 ```
 
 The first call checks the format's own field; a `count` cap such as hashtags needs its own `--key`
-call. Exit 0 means every cap it checked is met. Exit 1 means the asset is not ready
-and the output names the `limit_key`. Exit 2 means the call or the data file is wrong — never read
-it as a pass. Scope decides more than operators expect: the same text passes at
-`platforms.telegram.limits.post_text` = 4,096 and fails as a media caption at
-`platforms.telegram.formats.caption.limits.caption` = 1,024. Re-run after every edit.
+call. Exit 0 means every cap it checked is met. Exit 1 means the asset is not ready and the output
+names the `limit_key`. Exit 2 means the call or the data file is wrong — never read it as a pass.
+The same text passes at `platforms.telegram.limits.post_text` = 4,096 and fails as a media caption
+at `platforms.telegram.formats.caption.limits.caption` = 1,024. Re-run after every edit.
 
 **1b. Legal check, Russia only.** A Telegram channel above 10,000 subscribers carrying paid
 placement needs 149-FZ registry listing; advertising on an unlisted page is prohibited. The source

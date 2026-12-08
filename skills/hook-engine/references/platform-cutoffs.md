@@ -45,7 +45,8 @@ TikTok's tag ceiling is `platforms.tiktok.limits.hashtags` and YouTube's is
 caption can spend on tags.
 
 A TikTok carousel is two fields, and one run measures one key: plain `--format carousel` measures
-the title. Check the description with its own run:
+the title. Check the description with its own run, from the pack root (`${CLAUDE_PLUGIN_ROOT}`)
+when installed as a plugin, otherwise from the repository root:
 
 ```sh
 python tools/check_post.py --platform tiktok --format carousel --text-file draft.txt
