@@ -60,7 +60,9 @@ format with no entry checks every text limit in scope. `--text-file` is required
 a different data file; the default is the repo's `data/platform-specs.json`, resolved from the tool's
 own location, so the working directory does not change which numbers are used. The resolved path is
 printed on every run, so a verdict can be audited; a `--specs` file outside the repository needs
-`--allow-custom-specs`. `--json` swaps the human line for a machine-readable payload.
+`--allow-custom-specs`. `--json` swaps the human line for a machine-readable payload. A TikTok
+carousel is two fields, so the default run measures the 90-character title and a normal carousel
+description needs its own run with `--key description`.
 
 | Exit | Meaning | What the caller does |
 |---|---|---|

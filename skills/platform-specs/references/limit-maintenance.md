@@ -26,6 +26,9 @@ is how a number and its test drift apart.
    run applies it and that it overrides a same-named platform record. A new format also needs a
    `DEFAULT_KEY` entry in `tools/check_post.py` naming the key it is named for; without one the CLI
    falls back to checking every key in scope, which fails a long description against a title cap.
+   When the format's body field is not its first key (a TikTok carousel is title 90, description
+   4,000), keep the first key as the default and document the second run with `--key description`
+   in the calling skill; do not repoint the tool's default.
 7. **Run the suite** from the repo root: `uv run --with pyyaml --with pytest python -m pytest -q tests/`.
 
 Change a limit's value only together with its test. A test left at the old number is a second,

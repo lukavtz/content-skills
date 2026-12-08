@@ -44,6 +44,14 @@ TikTok's tag ceiling is `platforms.tiktok.limits.hashtags` and YouTube's is
 `platforms.youtube.limits.hashtags`; neither belongs inside the opening line, but both cap what a
 caption can spend on tags.
 
+A TikTok carousel is two fields, and one run measures one key: plain `--format carousel` measures
+the title. Check the description with its own run:
+
+```sh
+python tools/check_post.py --platform tiktok --format carousel --text-file draft.txt
+python tools/check_post.py --platform tiktok --format carousel --key description --text-file draft.txt
+```
+
 Channels whose cutoff is behavioural rather than textual — the swiped video frame, the thumbnail at
 feed size — have no key, and that is not a gap in the table. A number for the visible slice of a
 TikTok caption is not in the spec file and not in the research files, so this skill carries none.

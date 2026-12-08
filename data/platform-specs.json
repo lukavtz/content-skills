@@ -200,12 +200,11 @@
         "post_text": {
           "value": 500,
           "unit": "characters",
-          "counting": "utf8",
           "source": [
             "https://developers.facebook.com/documentation/threads/overview.md"
           ],
           "verified": "2026-12-07",
-          "note": "The API counts emoji as UTF-8 bytes against 500; this record is counted as utf8 to match. The 10,000-character text attachment is a separate artifact."
+          "note": "500 characters in the app. The API counts UTF-8 bytes, so Cyrillic costs two bytes per character and emoji up to four: a 500-character Russian post is rejected by the API long before the cap. This record counts code points to match the app; keep margin for non-Latin text and emoji."
         },
         "video_seconds": {
           "value": 300,
@@ -222,11 +221,11 @@
             "post_text": {
               "value": 500,
               "unit": "characters",
-              "counting": "utf8",
               "source": [
                 "https://developers.facebook.com/documentation/threads/overview.md"
               ],
-              "verified": "2026-12-07"
+              "verified": "2026-12-07",
+              "note": "500 characters in the app. The API counts UTF-8 bytes, so Cyrillic costs two bytes per character and emoji up to four: a 500-character Russian post is rejected by the API long before the cap. This record counts code points to match the app; keep margin for non-Latin text and emoji."
             }
           },
           "notes": "A text post or a reply. A reply uses the same 500-character cap."

@@ -235,6 +235,34 @@ def test_default_key_follows_the_format(tmp_path):
     assert result.stdout.strip() == b"title: 101 characters exceeds 100"
 
 
+def test_tiktok_carousel_description_needs_key_description(tmp_path):
+    # a carousel is two fields; the default run measures the 90-character title
+    description = tmp_path / "description.txt"
+    description.write_text("x" * 500, encoding="utf-8")
+
+    default = run_cli(
+        "--platform", "tiktok", "--format", "carousel", "--text-file", str(description)
+    )
+    assert default.returncode == 1
+    assert default.stdout.strip() == b"title: 500 characters exceeds 90"
+
+    explicit = run_cli(
+        "--platform", "tiktok", "--format", "carousel", "--key", "description",
+        "--text-file", str(description),
+    )
+    assert explicit.returncode == 0, explicit.stdout + explicit.stderr
+    assert b"ok: tiktok/carousel description within limits" in explicit.stdout
+
+def test_tiktok_carousel_title_caps_at_90(tmp_path):
+    title = tmp_path / "title.txt"
+    title.write_text("x" * 91, encoding="utf-8")
+    over = run_cli(
+        "--platform", "tiktok", "--format", "carousel", "--key", "title",
+        "--text-file", str(title),
+    )
+    assert over.returncode == 1
+    assert over.stdout.strip() == b"title: 91 characters exceeds 90"
+
 def test_unknown_key_exits_2_naming_it(tmp_path):
     text_file = tmp_path / "draft.txt"
     text_file.write_text("x", encoding="utf-8")
@@ -308,15 +336,24 @@ def test_utf8_counting_rejects_text_that_fits_in_code_points():
     ]
 
 
-def test_shipped_tiktok_counts_utf16_and_threads_counts_utf8():
+def test_shipped_tiktok_counts_utf16():
     specs_data = shipped()
     assert check(specs_data, "tiktok", "video", "😀" * 1100) == []
     violations = check(specs_data, "tiktok", "video", "😀" * 1101)
     assert [(v.limit_key, v.actual) for v in violations] == [("caption", 2202)]
 
-    assert check(specs_data, "threads", "post", "😀" * 125) == []
-    violations = check(specs_data, "threads", "post", "😀" * 126)
-    assert [(v.limit_key, v.actual) for v in violations] == [("post_text", 504)]
+
+def test_shipped_threads_counts_code_points_so_cyrillic_is_not_halved():
+    """The app accepts 500 characters. Counting UTF-8 bytes would reject a legal Russian post."""
+    specs_data = shipped()
+    russian = "я" * 500
+    assert len(russian.encode("utf-8")) == 1000
+    assert check(specs_data, "threads", "post", russian) == []
+
+    violations = check(specs_data, "threads", "post", "я" * 501)
+    assert [(v.limit_key, v.actual, v.maximum) for v in violations] == [
+        ("post_text", 501, 500)
+    ]
 
 
 def test_unknown_counting_value_fails_shape_validation(tmp_path):

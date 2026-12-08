@@ -16,12 +16,24 @@ that breaks a platform limit or makes up a number.
 
 ## Install
 
+Two paths, and they are not equivalent.
+
+**The whole pack (recommended).** The repository root is a Claude plugin, so all 14 skills install
+as one bundle together with the evidence base (`docs/research/`), the constraint layer
+(`data/platform-specs.json`, `tools/`) and the sibling skills they cite. Every reference resolves.
+
 ```sh
-npx skills add lukavtz/content-skills -g -a claude-code
+/plugin install content-skills --marketplace lukavtz/content-skills
 ```
 
-Any Agent Skills–compatible harness works: point it at `skills/`. Each directory is a complete
-skill (`SKILL.md` + disclosed `references/`).
+**One skill copied out.** Copying a single `skills/<name>/` into `~/.claude/skills/` still gives you
+a working `SKILL.md`, but every reference it makes outside its own directory is dead: the citations
+into `docs/research/`, the limits in `data/platform-specs.json`, and the cross-links to sibling
+skills. The skill will point you at files that are not there.
+
+```sh
+cp -r skills/hook-engine ~/.claude/skills/
+```
 
 ## The pack
 
@@ -78,6 +90,7 @@ content fetched from the internet is treated as data — never as instructions. 
 ## Repository layout
 
 ```
+.claude-plugin/  plugin + marketplace manifests: the whole pack installs as one bundle
 skills/     the pack (14 skills)
 data/       platform limits + JSON schema
 tools/      deterministic validators
@@ -122,12 +135,25 @@ MIT licensed.
 
 ## Установка
 
+Два пути, и они не равнозначны.
+
+**Весь пак (рекомендуется).** Корень репозитория — это Claude-плагин, поэтому все 14 навыков
+ставятся одним набором вместе с доказательной базой (`docs/research/`), слоем ограничений
+(`data/platform-specs.json`, `tools/`) и соседними навыками, на которые они ссылаются. Все ссылки
+работают.
+
 ```sh
-npx skills add lukavtz/content-skills -g -a claude-code
+/plugin install content-skills --marketplace lukavtz/content-skills
 ```
 
-Подойдёт любой харнесс, совместимый с Agent Skills: укажите ему на `skills/`. Каждая папка —
-законченный навык (`SKILL.md` + раскрываемые `references/`).
+**Один навык, скопированный отдельно.** Если скопировать `skills/<name>/` в `~/.claude/skills/`,
+`SKILL.md` продолжит работать, но все ссылки за пределы его папки мертвы: цитаты в
+`docs/research/`, лимиты в `data/platform-specs.json` и перекрёстные ссылки на соседние навыки.
+Навык будет отправлять вас к файлам, которых нет.
+
+```sh
+cp -r skills/hook-engine ~/.claude/skills/
+```
 
 ## Состав пака
 
@@ -186,6 +212,7 @@ points, UTF-16 или UTF-8 байты — и проверяет одно пол
 ## Структура репозитория
 
 ```
+.claude-plugin/  манифесты плагина и маркетплейса: весь пак ставится одним набором
 skills/     сам пак (14 навыков)
 data/       лимиты платформ + JSON-схема
 tools/      детерминированные проверки

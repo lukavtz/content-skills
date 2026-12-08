@@ -82,6 +82,9 @@ BACKTICK = re.compile(r"`([^`\n]+)`")
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 # The pack also cites repo paths as bare prose, with no backticks to bound them.
 BARE_REF = re.compile(r"(?<![\w/.\-])(?:docs|references)/[^\s`),;]+")
+# A cited limit key must resolve in data/platform-specs.json. A skill that names a
+# key nobody defined passes every other check and then fails at the gate.
+SPEC_KEY = re.compile(r"platforms\.[a-z0-9_]+(?:\.[a-z0-9_]+)*\.[a-z0-9_]+")
 # A backticked token is only a path candidate when it looks like one. ``telegram/caption``
 # names a platform/format pair, not a file, and must not be reported as a dangling reference.
 PATH_PREFIXES = ("docs/", "references/", "./", "../")
@@ -205,6 +208,16 @@ def _locate(skill_dir: Path, token: str) -> Path | None:
     return None
 
 
+def _spec_key_exists(specs: dict | None, dotted: str) -> bool:
+    if specs is None:
+        return True
+    node: object = {"platforms": specs.get("platforms", {})}
+    for part in dotted.split("."):
+        if not isinstance(node, dict) or part not in node:
+            return False
+        node = node[part]
+    return isinstance(node, dict) and "value" in node
+
 def _reference_files(skill_dir: Path) -> list[str]:
     ref_dir = skill_dir / "references"
     if not ref_dir.is_dir():
@@ -224,7 +237,8 @@ def _safety_hits(text: str) -> dict[str, list[str]]:
     return hits
 
 
-def _check(skill_dir: Path, frontmatter: dict, body: str, path: str) -> list[Finding]:
+def _check(skill_dir: Path, frontmatter: dict, body: str, path: str,
+           specs: dict | None = None) -> list[Finding]:
     findings: list[Finding] = []
 
     def add(code: str, message: str) -> None:
@@ -272,6 +286,12 @@ def _check(skill_dir: Path, frontmatter: dict, body: str, path: str) -> list[Fin
     if banned:
         add("BANNED_PATTERN", f"banned pattern(s): {', '.join(banned)}")
 
+    if specs is not None:
+        cited = sorted(set(SPEC_KEY.findall(body)))
+        for key in cited:
+            if not _spec_key_exists(specs, key):
+                add("SPEC_KEY_MISSING", f"{key} is not defined in data/platform-specs.json")
+
     prose = "\n".join(str(value) for value in frontmatter.values() if isinstance(value, str))
     for code, phrases in _safety_hits(prose + "\n" + body).items():
         add(code, f"safety rule violated: {', '.join(sorted(set(phrases)))}")
@@ -287,8 +307,13 @@ def _check(skill_dir: Path, frontmatter: dict, body: str, path: str) -> list[Fin
     return sorted(findings, key=lambda f: (f.code, f.message))
 
 
-def validate_document(path: Path) -> list[Finding]:
-    """All findings for one SKILL.md. Parse failures become FM_PARSE."""
+def validate_document(path: Path, specs: dict | None = None) -> list[Finding]:
+    """All findings for one SKILL.md. Parse failures become FM_PARSE.
+
+    ``specs`` is the parsed ``data/platform-specs.json``. When given, every cited
+    ``platforms.*`` key must resolve; when None, key checks are skipped so library
+    callers and fixtures stay usable without the data file.
+    """
     path = Path(path)
     try:
         doc = load_document(path)
@@ -297,10 +322,10 @@ def validate_document(path: Path) -> list[Finding]:
         if finding not in LOADS_STRICT:
             LOADS_STRICT.append(finding)
         return [finding]
-    return _check(path.parent, doc.frontmatter, doc.body, _display_path(path))
+    return _check(path.parent, doc.frontmatter, doc.body, _display_path(path), specs=specs)
 
 
-def validate_tree(root: Path, require_nonempty: bool = True) -> list[Finding]:
+def validate_tree(root: Path, require_nonempty: bool = True, specs: dict | None = None) -> list[Finding]:
     """Validate every ``<root>/*/SKILL.md``, sorted by (path, code).
 
     A root that is not a directory, or holds no ``*/SKILL.md``, raises
@@ -314,7 +339,7 @@ def validate_tree(root: Path, require_nonempty: bool = True) -> list[Finding]:
         raise ValueError(f"{root} is not a directory" if not root.is_dir() else f"no skills found under {root}")
     findings: list[Finding] = []
     for skill_md in skill_docs:
-        findings.extend(validate_document(skill_md))
+        findings.extend(validate_document(skill_md, specs=specs))
     return sorted(findings, key=lambda f: (f.path, f.code))
 
 
@@ -328,8 +353,10 @@ def main(argv: list[str] | None = None) -> int:
         print("PyYAML is required: pip install pyyaml", file=sys.stderr)
         return 3
 
+    specs_path = Path(args.root).resolve().parent / "data" / "platform-specs.json"
+    specs = json.loads(specs_path.read_text(encoding="utf-8")) if specs_path.is_file() else None
     try:
-        findings = validate_tree(Path(args.root))
+        findings = validate_tree(Path(args.root), specs=specs)
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

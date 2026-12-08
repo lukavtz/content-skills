@@ -1,0 +1,40 @@
+{
+  "name": "content-skills",
+  "description": "14 skills for running Telegram, TikTok, YouTube and Threads as one content system: research, hooks, scripts, repurposing, platform playbooks, analytics, a human-gated publishing loop, and a machine-checkable layer of real platform limits kept in data/platform-specs.json.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Rinat Madyarov",
+    "url": "https://github.com/lukavtz"
+  },
+  "homepage": "https://github.com/lukavtz/content-skills",
+  "repository": "https://github.com/lukavtz/content-skills",
+  "license": "MIT",
+  "keywords": [
+    "telegram",
+    "tiktok",
+    "youtube",
+    "threads",
+    "social-media",
+    "content",
+    "claude-skills",
+    "agent-skills",
+    "hooks",
+    "content-operations"
+  ],
+  "skills": [
+    "./skills/audience-research",
+    "./skills/brand-voice",
+    "./skills/content-analytics",
+    "./skills/content-operator",
+    "./skills/hook-engine",
+    "./skills/platform-specs",
+    "./skills/publishing-ops",
+    "./skills/repurpose-matrix",
+    "./skills/retention-script",
+    "./skills/telegram-channel",
+    "./skills/threads-playbook",
+    "./skills/tiktok-playbook",
+    "./skills/trend-radar",
+    "./skills/youtube-playbook"
+  ]
+}

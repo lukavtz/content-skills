@@ -367,3 +367,28 @@ def test_backticked_file_path_is_still_a_reference(tmp_path: Path) -> None:
     text = body(extra=("Read `references/missing.md` first.",))
     skill_dir = make_skill(tmp_path, "still-checked", text_body=text)
     assert only(findings_for(skill_dir), "DANGLING_REF").path.endswith("still-checked/SKILL.md")
+
+
+def _specs() -> dict:
+    import json
+
+    return json.loads((ROOT / "data" / "platform-specs.json").read_text(encoding="utf-8"))
+
+
+def test_cited_limit_key_that_exists_passes(tmp_path: Path) -> None:
+    text = body(extra=("Cap: `platforms.telegram.limits.post_text`.",))
+    skill_dir = make_skill(tmp_path, "key-ok", text_body=text)
+    assert vs.validate_document(skill_dir / "SKILL.md", specs=_specs()) == []
+
+
+def test_cited_limit_key_that_does_not_exist_fails(tmp_path: Path) -> None:
+    text = body(extra=("Cap: `platforms.youtube.formats.nope.limits.title`.",))
+    skill_dir = make_skill(tmp_path, "key-missing", text_body=text)
+    finding = only(vs.validate_document(skill_dir / "SKILL.md", specs=_specs()), "SPEC_KEY_MISSING")
+    assert "platforms.youtube.formats.nope.limits.title" in finding.message
+
+
+def test_key_check_is_skipped_without_specs(tmp_path: Path) -> None:
+    text = body(extra=("Cap: `platforms.youtube.formats.nope.limits.title`.",))
+    skill_dir = make_skill(tmp_path, "key-unchecked", text_body=text)
+    assert vs.validate_document(skill_dir / "SKILL.md") == []
