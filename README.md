@@ -51,11 +51,16 @@ python tools/validate_skills.py skills
 ```
 
 `data/platform-specs.json` holds every hard limit **with a source URL and a verification date**.
-`tools/check_post.py` fails closed: an unknown platform or key is an error, never a silent pass.
-`tools/validate_skills.py` enforces the Agent Skills spec plus this repo's rules (no dangling
-references, no banned filler, descriptions within 1024 characters).
+`tools/check_post.py` fails closed: an unknown platform or key is an error, never a silent pass. It
+counts in the unit each platform actually enforces — code points, UTF-16 units or UTF-8 bytes — and
+checks one field per format, so `--format long` measures a description, not a title.
 
-No network, no clock, no locale dependence — same input, same verdict.
+`tools/validate_skills.py` enforces the Agent Skills spec plus this repo's rules: no dangling or
+out-of-tree references, no anchor pointing at a heading that does not exist, no body over 200 lines,
+and four safety codes against auto-publishing, credential handling, private-data scraping and
+fabricated engagement. An empty or missing root exits 2 rather than reporting success.
+
+122 tests. No network, no clock, no locale dependence — same input, same verdict.
 
 ## Evidence, not vibes
 
@@ -153,10 +158,16 @@ python tools/validate_skills.py skills
 
 `data/platform-specs.json` хранит каждый жёсткий лимит **вместе со ссылкой на источник и датой
 проверки**. `tools/check_post.py` отказывает безопасно: неизвестная платформа или ключ — это
-ошибка, а не молчаливое «ок». `tools/validate_skills.py` проверяет спецификацию Agent Skills и
-правила репозитория (битые ссылки, запрещённые слова-затычки, описание в пределах 1024 символов).
+ошибка, а не молчаливое «ок». Считает в той единице, которую реально применяет платформа — code
+points, UTF-16 или UTF-8 байты — и проверяет одно поле на формат: `--format long` меряет описание,
+а не заголовок.
 
-Без сети, без часов, без зависимости от локали — одинаковый вход даёт одинаковый вердикт.
+`tools/validate_skills.py` проверяет спецификацию Agent Skills и правила репозитория: нет битых
+ссылок и ссылок за пределы репозитория, нет анкоров на несуществующие заголовки, тело не длиннее
+200 строк, и четыре кода безопасности против автопубликации, работы с кредами, скрапинга приватных
+данных и накрутки. Пустой или отсутствующий корень даёт код 2, а не «успех».
+
+122 теста. Без сети, без часов, без зависимости от локали — одинаковый вход даёт одинаковый вердикт.
 
 ## Доказательства, а не ощущения
 
