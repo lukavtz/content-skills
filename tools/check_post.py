@@ -211,7 +211,7 @@ def main(argv: list[str] | None = None) -> int:
             print(violation.message)
     else:
         target = args.platform if args.format is None else f"{args.platform}/{args.format}"
-        checked = f"{target} {key}" if key else target
+        checked = target if key in (None, args.format) else f"{target} {key}"
         print(f"ok: {checked} within limits")
 
     return 1 if violations else 0

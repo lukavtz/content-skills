@@ -19,7 +19,7 @@ tools/                        deterministic validators (python 3.13, stdlib exce
 tests/                        pytest, covers every tool behaviour
 docs/SPEC.md                  what the pack must deliver (SDD acceptance criteria)
 docs/research/*.md            evidence base, cited; skills cite it, never restate it
-raw/                          cloned upstream corpora (gitignored, see raw/SOURCES.lock.json)
+raw/                          cloned upstream corpora (gitignored, see data/upstream-sources.json)
 ```
 
 ## Non-negotiables
@@ -82,7 +82,7 @@ tools/                        deterministic validators (python 3.13, stdlib exce
 tests/                        pytest, covers every tool behaviour
 docs/SPEC.md                  what the pack must deliver (SDD acceptance criteria)
 docs/research/*.md            evidence base, cited; skills cite it, never restate it
-raw/                          cloned upstream corpora (gitignored, see raw/SOURCES.lock.json)
+raw/                          cloned upstream corpora (gitignored, see data/upstream-sources.json)
 ```
 
 ## Не подлежит обсуждению

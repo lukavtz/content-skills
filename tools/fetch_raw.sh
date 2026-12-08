@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Reproduce raw/ from raw/SOURCES.lock.json at the exact pinned commits.
+# Reproduce the local-only corpus in raw/ from data/upstream-sources.json at the
+# exact pinned commits.
 #
 # raw/ is untrusted third-party text. Every checkout is pinned to a commit SHA so a
 # force-push or a compromised upstream cannot silently change what an agent reads.
@@ -13,7 +14,7 @@ import json, subprocess, sys
 from pathlib import Path
 
 root = Path(sys.argv[1])
-lock = json.loads((root / "raw/SOURCES.lock.json").read_text(encoding="utf-8"))
+lock = json.loads((root / "data/upstream-sources.json").read_text(encoding="utf-8"))
 problems = []
 
 for repo in lock["repos"]:

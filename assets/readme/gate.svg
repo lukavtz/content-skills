@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="gate-title gate-desc">
+  <title id="gate-title">Platform limit check</title>
+  <desc id="gate-desc">A passing draft, a caption over the 1024-character limit, and an unknown platform that exits 2 instead of passing silently.</desc>
+
+  <rect width="1200" height="400" fill="#0A0B0D"/>
+
+  <g font-family="sans-serif">
+    <text x="56" y="72" font-size="40" font-weight="700" fill="#F2F4F8" letter-spacing="-0.6">The gate is code, not advice</text>
+    <text x="56" y="108" font-size="20" fill="#8A93A1">A draft either fits the recorded limits, or the run names what broke.</text>
+  </g>
+
+  <rect x="56" y="132" width="1088" height="88" rx="12" fill="#14161A" stroke="#2A2E35"/>
+
+  <g font-family="monospace" font-size="20">
+    <text x="76" y="170" fill="#E6E9EF" xml:space="preserve">$ python tools/check_post.py --platform telegram</text>
+    <text x="76" y="200" fill="#E6E9EF" xml:space="preserve">    --format caption --text-file draft.txt</text>
+  </g>
+
+  <g font-family="monospace">
+    <circle cx="60" cy="255" r="5" fill="#E6E9EF"/>
+    <text x="80" y="262" font-size="20" fill="#E6E9EF">ok: telegram/caption within limits</text>
+
+    <circle cx="60" cy="299" r="5" fill="#F0A03C"/>
+    <text x="80" y="306" font-size="20" fill="#F0A03C">caption: 1100 characters exceeds 1024</text>
+
+    <circle cx="60" cy="343" r="5" fill="#8A93A1"/>
+    <text x="80" y="350" font-size="20" fill="#8A93A1">error: unknown platform: 'myspace'</text>
+
+    <g font-size="18" fill="#8A93A1" text-anchor="end">
+      <text x="1144" y="262">exit 0</text>
+      <text x="1144" y="306">exit 1</text>
+      <text x="1144" y="350">exit 2</text>
+    </g>
+  </g>
+</svg>

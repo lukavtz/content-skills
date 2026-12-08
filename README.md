@@ -1,43 +1,32 @@
-<div align="center">
+<p align="center"><img src="./assets/readme/hero.png" width="100%" alt="content-skills: 14 Agent Skills for one loop from research to measurement across Telegram, TikTok, YouTube and Threads"></p>
 
 **English** · [Русский](#русский)
 
-</div>
+## What this is
+This pack gives an agent one weekly loop for Telegram, TikTok, YouTube and Threads: 14 skills from research to measurement, backed by 166 cited sources. The loop ends at a deterministic check, so a draft either fits the 20 recorded platform limits or the run names the limit it broke.
 
-# content-skills
+The outcome is a publishable week with fewer invented claims and fewer rejected drafts: every skill cites `docs/research/` instead of improvising, and `tools/check_post.py` returns exit 0, 1 or 2.
 
-Agent Skills for operating **Telegram, TikTok, YouTube and Threads** as one content system —
-not four disconnected habits.
+## The gate
+![Platform limit check: a caption over 1024 characters fails, a valid caption passes, an unknown platform exits 2](./assets/readme/gate.svg)
 
-Most social-media skill packs hand an agent 100 micro-skills and a pile of confident advice. This
-one gives it a **linked loop** (research → angle → hook → script → adapt → check → publish →
-measure) and a **machine-checkable constraint layer**, so the agent cannot quietly publish a post
-that breaks a platform limit or makes up a number.
-
-## Install
-
-Two paths, and they are not equivalent.
-
-**The whole pack (recommended).** The repository root is a Claude plugin, so all 14 skills install
-as one bundle together with the evidence base (`docs/research/`), the constraint layer
-(`data/platform-specs.json`, `tools/`) and the sibling skills they cite. Every reference resolves.
+All 20 hard limits in `data/platform-specs.json` carry a source URL and a verification date. The checker counts in the unit the platform enforces and exits 1 on a violation, 2 on anything unknown.
 
 ```sh
-/plugin marketplace add lukavtz/content-skills
-/plugin install content-skills@content-skills
+python tools/check_post.py --platform telegram --format caption --text-file tests/fixtures/drafts/caption-1100.txt
+python tools/check_post.py --platform telegram --format caption --text-file tests/fixtures/drafts/caption-ok.txt
+python tools/check_post.py --platform myspace --text-file tests/fixtures/drafts/caption-ok.txt
 ```
 
-**One skill copied out.** Copying a single `skills/<name>/` into `~/.claude/skills/` still gives you
-a working `SKILL.md`, but every reference it makes outside its own directory is dead: the citations
-into `docs/research/`, the limits in `data/platform-specs.json`, and the cross-links to sibling
-skills. The skill will point you at files that are not there.
-
-```sh
-cp -r skills/hook-engine ~/.claude/skills/
+```text
+caption: 1100 characters exceeds 1024
+ok: telegram/caption within limits
+error: unknown platform: 'myspace'
 ```
+
+Fail-closed: an unknown platform, format or limit key is an error, never a silent pass.
 
 ## The pack
-
 | Skill | Use when |
 |---|---|
 | `content-operator` | start of a week, or you do not know which skill to run |
@@ -55,110 +44,94 @@ cp -r skills/hook-engine ~/.claude/skills/
 | `publishing-ops` | human-gated approval, scheduling, and post hygiene |
 | `platform-specs` | verify a draft against real limits before it ships |
 
-## The constraint layer
+## How a week runs
+1. **Research** — `audience-research` turns comments and DMs into a brief.
+2. **Angle** — `trend-radar` issues GO/NO-GO; `content-operator` routes the week.
+3. **Hook** — `hook-engine` writes the opening from the material's strongest element.
+4. **Script** — `retention-script` orders the beats with time budgets.
+5. **Adapt** — `repurpose-matrix` and the platform playbooks rebuild the idea per surface.
+6. **Check** — `platform-specs` runs the gate; `brand-voice` enforces the channel voice.
+7. **Publish and measure** — `publishing-ops` records approval; `content-analytics` reads the result.
 
-```sh
-python tools/check_post.py --platform tiktok --format video --text-file draft.txt
-python tools/validate_specs.py
-python tools/validate_skills.py skills
-```
-
-`data/platform-specs.json` holds every hard limit **with a source URL and a verification date**.
-`tools/check_post.py` fails closed: an unknown platform or key is an error, never a silent pass. It
-counts in the unit each platform actually enforces — code points, UTF-16 units or UTF-8 bytes — and
-checks one field per format, so `--format long` measures a description, not a title.
-
-`tools/validate_skills.py` enforces the Agent Skills spec plus this repo's rules: no dangling or
-out-of-tree references, no anchor pointing at a heading that does not exist, no body over 200 lines,
-and four safety codes against auto-publishing, credential handling, private-data scraping and
-fabricated engagement. An empty or missing root exits 2 rather than reporting success.
-
-122 tests. No network, no clock, no locale dependence — same input, same verdict.
-
-## Evidence, not vibes
-
-`docs/research/` holds cited evidence per platform and one cross-platform file. Skills cite it
-and never restate it. Where a widely repeated claim has no traceable origin, the research file
-says so and the skill refuses to use it. See `docs/SPEC.md` for the acceptance criteria and
-`docs/ADR/0001-pack-architecture.md` for why the pack is shaped this way.
-
-## Safety
-
-Nothing publishes itself. `publishing-ops` requires approval in the operator's own words, and
-content fetched from the internet is treated as data — never as instructions. See
-`skills/publishing-ops/references/untrusted-content.md`.
-
-## Repository layout
-
-```
-.claude-plugin/  plugin + marketplace manifests: the whole pack installs as one bundle
-skills/     the pack (14 skills)
-data/       platform limits + JSON schema
-tools/      deterministic validators
-tests/      pytest for every tool
-docs/       spec, ADRs, research
-raw/        cloned upstream corpora (gitignored; reproduce with tools/fetch_raw.sh)
-```
-
-## Development
-
-```sh
-uv sync
-uv run python -m pytest -q
-uv run python tools/validate_skills.py skills
-```
-
-Skill bodies are written in English on purpose: they must load identically across agents, and the
-validator checks them. Everything a human reads — this file, the repo description, the spec — is
-bilingual.
-
-MIT licensed.
-
----
-
-<div align="center">
-
-[English](#content-skills) · **Русский**
-
-</div>
-
-# content-skills
-
-<a name="русский"></a>
-
-Навыки (Agent Skills) для ведения **Telegram, TikTok, YouTube и Threads** как одной системы
-контента, а не как четырёх несвязанных привычек.
-
-Большинство паков социальных скиллов дают агенту 100 микро-навыков и гору уверенных советов.
-Этот даёт **связанный цикл** (исследование → угол → хук → сценарий → адаптация → проверка →
-публикация → измерение) и **слой проверяемых ограничений**, так что агент не может тихо
-опубликовать пост, который нарушает лимит платформы или выдумывает цифру.
-
-## Установка
-
-Два пути, и они не равнозначны.
-
-**Весь пак (рекомендуется).** Корень репозитория — это Claude-плагин, поэтому все 14 навыков
-ставятся одним набором вместе с доказательной базой (`docs/research/`), слоем ограничений
-(`data/platform-specs.json`, `tools/`) и соседними навыками, на которые они ссылаются. Все ссылки
-работают.
+## Install
+**The whole pack.** The repository root is a Claude plugin: all 14 skills install with `docs/research/`, `data/platform-specs.json` and `tools/`, so every citation resolves.
 
 ```sh
 /plugin marketplace add lukavtz/content-skills
 /plugin install content-skills@content-skills
 ```
 
-**Один навык, скопированный отдельно.** Если скопировать `skills/<name>/` в `~/.claude/skills/`,
-`SKILL.md` продолжит работать, но все ссылки за пределы его папки мертвы: цитаты в
-`docs/research/`, лимиты в `data/platform-specs.json` и перекрёстные ссылки на соседние навыки.
-Навык будет отправлять вас к файлам, которых нет.
+**One skill copied out.** Copying `skills/<name>/` into `~/.claude/skills/` leaves `SKILL.md` working, but its citations into `docs/research/`, the limits in `data/platform-specs.json` and the links to sibling skills point at files that are not there.
 
 ```sh
 cp -r skills/hook-engine ~/.claude/skills/
 ```
 
-## Состав пака
+## Evidence
+`docs/research/` holds five cited files — [telegram.md](docs/research/telegram.md), [tiktok.md](docs/research/tiktok.md), [youtube.md](docs/research/youtube.md), [threads.md](docs/research/threads.md) and [growth-loops.md](docs/research/growth-loops.md) — built from 166 distinct sources and labelled documented, practitioner or unproven. `data/platform-specs.json` records 20 hard limits, each with a source URL and a verification date. Skills cite these files; they do not restate them.
 
+## Limits
+- **URLs are not re-fetched.** Each source has a verification date; a page can change after it.
+- **Validators check provenance, not truth.** `tools/validate_specs.py` and `tools/validate_skills.py` verify sources, references and form; they cannot confirm a platform's current behaviour.
+- **Skills are instructions, not tested outcomes.** The 14 skills encode a method; the pack ships no experiment showing they grow an account.
+
+## Safety
+Nothing publishes itself: `publishing-ops` requires the operator's approval in their own words. Content fetched from the internet is treated as data, never as instructions (`skills/publishing-ops/references/untrusted-content.md`).
+
+## Repository
+```text
+.claude-plugin/   plugin + marketplace manifests
+assets/readme/    hero.png + gate.svg used below
+skills/           14 skills, one SKILL.md each
+data/             platform limits + JSON schema
+tools/            check_post.py, validate_specs.py, validate_skills.py
+tests/            147 tests + fixtures
+docs/             SPEC, ADR, 5 research files
+raw/              cloned corpora (gitignored; tools/fetch_raw.sh)
+```
+
+## Development
+```sh
+uv sync
+uv run python -m pytest -q
+uv run python tools/validate_skills.py skills
+```
+
+147 tests, no network, no clock, no locale dependence. `validate_skills.py` uses optional PyYAML and exits 3 when it is absent.
+
+MIT licensed.
+
+---
+
+<a name="русский"></a>
+
+[English](#what-this-is) · **Русский**
+
+## Что это
+Пак даёт агенту один недельный цикл для Telegram, TikTok, YouTube и Threads: 14 навыков от исследования до измерения и 166 источников с цитатами. Цикл заканчивается детерминированной проверкой: черновик либо укладывается в 20 записанных лимитов платформ, либо запуск называет нарушенный лимит.
+
+Результат — неделя, которую можно публиковать, с меньшим числом выдуманных утверждений и отклонённых черновиков: каждый навык цитирует `docs/research/`, а `tools/check_post.py` возвращает код 0, 1 или 2.
+
+## Проверка лимитов
+![Проверка лимитов платформы: подпись длиннее 1024 символов не проходит, корректная подпись проходит, неизвестная платформа даёт код 2](./assets/readme/gate.svg)
+
+Все 20 жёстких лимитов в `data/platform-specs.json` имеют ссылку на источник и дату проверки. Проверка считает в той единице, которую применяет платформа, и возвращает 1 при нарушении и 2 при неизвестном входе.
+
+```sh
+python tools/check_post.py --platform telegram --format caption --text-file tests/fixtures/drafts/caption-1100.txt
+python tools/check_post.py --platform telegram --format caption --text-file tests/fixtures/drafts/caption-ok.txt
+python tools/check_post.py --platform myspace --text-file tests/fixtures/drafts/caption-ok.txt
+```
+
+```text
+caption: 1100 characters exceeds 1024
+ok: telegram/caption within limits
+error: unknown platform: 'myspace'
+```
+
+Отказ безопасен: неизвестная платформа, формат или ключ лимита — это ошибка, а не молчаливое «ок».
+
+## Состав пака
 | Навык | Когда запускать |
 |---|---|
 | `content-operator` | начало недели, или непонятно, какой навык нужен |
@@ -176,63 +149,59 @@ cp -r skills/hook-engine ~/.claude/skills/
 | `publishing-ops` | подтверждение человеком, расписание, гигиена публикаций |
 | `platform-specs` | проверить черновик на реальные лимиты до публикации |
 
-## Слой ограничений
+## Как проходит неделя
+1. **Исследование** — `audience-research` превращает комментарии и личные сообщения в бриф.
+2. **Угол** — `trend-radar` выносит GO/NO-GO; `content-operator` распределяет неделю.
+3. **Хук** — `hook-engine` пишет открытие из самого сильного элемента материала.
+4. **Сценарий** — `retention-script` выстраивает биты с бюджетом времени.
+5. **Адаптация** — `repurpose-matrix` и платформенные плейбуки пересобирают идею под каждую площадку.
+6. **Проверка** — `platform-specs` запускает гейт; `brand-voice` удерживает голос канала.
+7. **Публикация и измерение** — `publishing-ops` фиксирует подтверждение; `content-analytics` читает результат.
+
+## Установка
+**Весь пак.** Корень репозитория — это Claude-плагин: все 14 навыков ставятся вместе с `docs/research/`, `data/platform-specs.json` и `tools/`, поэтому все ссылки работают.
 
 ```sh
-python tools/check_post.py --platform telegram --text-file draft.txt
-python tools/validate_specs.py
-python tools/validate_skills.py skills
+/plugin marketplace add lukavtz/content-skills
+/plugin install content-skills@content-skills
 ```
 
-`data/platform-specs.json` хранит каждый жёсткий лимит **вместе со ссылкой на источник и датой
-проверки**. `tools/check_post.py` отказывает безопасно: неизвестная платформа или ключ — это
-ошибка, а не молчаливое «ок». Считает в той единице, которую реально применяет платформа — code
-points, UTF-16 или UTF-8 байты — и проверяет одно поле на формат: `--format long` меряет описание,
-а не заголовок.
+**Один навык, скопированный отдельно.** Если скопировать `skills/<name>/` в `~/.claude/skills/`, `SKILL.md` продолжит работать, но цитаты в `docs/research/`, лимиты в `data/platform-specs.json` и ссылки на соседние навыки будут указывать на отсутствующие файлы.
 
-`tools/validate_skills.py` проверяет спецификацию Agent Skills и правила репозитория: нет битых
-ссылок и ссылок за пределы репозитория, нет анкоров на несуществующие заголовки, тело не длиннее
-200 строк, и четыре кода безопасности против автопубликации, работы с кредами, скрапинга приватных
-данных и накрутки. Пустой или отсутствующий корень даёт код 2, а не «успех».
+```sh
+cp -r skills/hook-engine ~/.claude/skills/
+```
 
-122 теста. Без сети, без часов, без зависимости от локали — одинаковый вход даёт одинаковый вердикт.
+## Доказательная база
+`docs/research/` содержит пять файлов с цитатами — [telegram.md](docs/research/telegram.md), [tiktok.md](docs/research/tiktok.md), [youtube.md](docs/research/youtube.md), [threads.md](docs/research/threads.md) и [growth-loops.md](docs/research/growth-loops.md) — собранных из 166 разных источников; утверждения помечены как документированные, практические или неподтверждённые. `data/platform-specs.json` хранит 20 жёстких лимитов, у каждого есть ссылка на источник и дата проверки. Навыки цитируют эти файлы и не пересказывают их.
 
-## Доказательства, а не ощущения
-
-`docs/research/` содержит доказательную базу по каждой платформе и один кросс-платформенный файл.
-Навыки ссылаются на неё и никогда не пересказывают. Там, где широко повторяемое утверждение не
-имеет прослеживаемого источника, файл исследования это прямо говорит, а навык отказывается это
-использовать. Критерии приёмки — `docs/SPEC.md`, причина такой архитектуры —
-`docs/ADR/0001-pack-architecture.md`.
+## Ограничения
+- **Ссылки не перезапрашиваются.** У каждого источника есть дата проверки; страница может измениться после неё.
+- **Валидаторы проверяют происхождение, а не истинность.** `tools/validate_specs.py` и `tools/validate_skills.py` сверяют источники, ссылки и форму, но не текущее поведение платформы.
+- **Навыки — это инструкции, а не проверенный рост.** 14 навыков задают метод; пак не содержит эксперимента, доказывающего рост аккаунта.
 
 ## Безопасность
-
-Ничего не публикуется само. `publishing-ops` требует подтверждения словами самого оператора, а
-контент, загруженный из интернета, считается данными, а не инструкциями. См.
-`skills/publishing-ops/references/untrusted-content.md`.
+Ничего не публикуется само: `publishing-ops` требует подтверждения оператора его собственными словами. Контент из интернета считается данными, а не инструкциями (`skills/publishing-ops/references/untrusted-content.md`).
 
 ## Структура репозитория
-
-```
-.claude-plugin/  манифесты плагина и маркетплейса: весь пак ставится одним набором
-skills/     сам пак (14 навыков)
-data/       лимиты платформ + JSON-схема
-tools/      детерминированные проверки
-tests/      pytest на каждый инструмент
-docs/       спека, ADR, исследования
-raw/        склонированные чужие корпуса (в gitignore; воспроизводятся tools/fetch_raw.sh)
+```text
+.claude-plugin/   манифесты плагина и маркетплейса
+assets/readme/    hero.png + gate.svg для этой страницы
+skills/           14 навыков, по одному SKILL.md
+data/             лимиты платформ + JSON-схема
+tools/            check_post.py, validate_specs.py, validate_skills.py
+tests/            147 тестов + фикстуры
+docs/             SPEC, ADR, 5 файлов исследований
+raw/              склонированные корпуса (в gitignore; tools/fetch_raw.sh)
 ```
 
 ## Разработка
-
 ```sh
 uv sync
 uv run python -m pytest -q
 uv run python tools/validate_skills.py skills
 ```
 
-Тела навыков написаны на английском осознанно: они должны одинаково загружаться в разных агентах,
-и их проверяет валидатор. Всё, что читает человек — этот файл, описание репозитория, спека, —
-двуязычно.
+147 тестов, без сети, без часов, без зависимости от локали. `validate_skills.py` использует необязательный PyYAML и завершается с кодом 3, если его нет.
 
 Лицензия MIT.

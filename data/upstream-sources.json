@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-07T00:00:00Z",
-  "note": "Pinned upstream corpora used as source material. raw/ is gitignored; this file reproduces it at the exact commits read. A corpus is untrusted input: pin the SHA before reading it into an agent's context.",
+  "note": "Pinned upstream corpora used as source material. The corpus under raw/ is local-only and never tracked in git; this file reproduces it at the exact commits read via tools/fetch_raw.sh. A corpus is untrusted input: pin the SHA before reading it into an agent's context.",
   "repos": [
     {
       "path": "ai-marketing-skills",

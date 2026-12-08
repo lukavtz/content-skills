@@ -34,7 +34,7 @@ their libs depend on Apify/Publora/Pixfaro SaaS credentials we do not have.
    a JSON record with a `source` URL can be re-verified and diffed.
 3. **`tools/check_post.py` is the contract between writing and publishing.** It is deliberately
    dumb: table lookup, no model calls.
-4. **`raw/` is gitignored, pinned by `raw/SOURCES.lock.json`.** Committing 34MB of third-party
+4. **`raw/` is gitignored, pinned by `data/upstream-sources.json`.** Committing 34MB of third-party
    MIT/unknown-licensed repos into our history is unreviewable and license-risky; the lockfile
    plus `tools/fetch_raw.sh` reproduces the exact corpus.
 
@@ -97,7 +97,7 @@ frontmatter, разделение references, гейт подтверждени�
    тихо гниют; JSON-запись с URL `source` можно перепроверить и сравнить диффом.
 3. **`tools/check_post.py` — контракт между написанием и публикацией.** Он сознательно туп: поиск
    по таблице, без вызовов модели.
-4. **`raw/` в gitignore, закреплён `raw/SOURCES.lock.json`.** Коммитить 34MB сторонних
+4. **`raw/` в gitignore, закреплён `data/upstream-sources.json`.** Коммитить 34MB сторонних
    репозиториев с лицензиями MIT/unknown в нашу историю — необозримо и рискованно по лицензиям;
    lockfile плюс `tools/fetch_raw.sh` воспроизводят точный корпус.
 
