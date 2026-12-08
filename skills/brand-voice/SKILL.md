@@ -171,8 +171,8 @@ names a concrete quantity or event the author paid for". The same pass yields th
 
 ## Enforcement
 
-Read `references/voice-checks.md` and run every check before approval, recording one line each:
-name, pass or fail, the offending span quoted.
+Run `python tools/check_voice.py --profile voice.md --text-file draft.txt` before approval. It
+prints one line per check; C5 and C6 stay manual (`manual: C5, C6`). Exit 2 is never a pass.
 
 - A draft is releasable only when every check passes. A check that does not apply is recorded as
   not-applicable with its reason, never skipped. Clear a failure by editing the draft, never by
@@ -213,4 +213,4 @@ re-run the checks over the full set, and log date and trigger in `## Drift log`.
 ## References
 
 - `references/voice-profile-template.md` — copy and fill when writing `voice.md` (step 12).
-- `references/voice-checks.md` — run on every draft before approval (Enforcement).
+- `references/voice-checks.md` — the checks the tool automates, plus the C5/C6 manual rubric (Enforcement).

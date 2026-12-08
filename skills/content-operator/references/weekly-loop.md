@@ -194,29 +194,45 @@ Checklist:
 
 1. Present the asset, both stage 5 reports, and the schedule to a named human.
 2. The human approves, edits, or rejects. The pack never approves on its own authority.
-3. Record the approver, the schedule, and the exact revision that was approved.
+3. Record the approver's `account_id` and `permalink`, the `channel`, the verbatim `words`, and the
+   exact `revision` that was approved.
 4. An edit after approval returns the asset to stage 5 before it re-enters the queue.
 
 Completion criteria:
 
-- A named human approver is on the entry.
-- The approved revision is identifiable (hash, date, or version, whichever the queue carries).
+- `approvals` carries a named human: account, permalink, channel, words, and time.
+- `approvals.revision` equals `revision`; the entry is not schedulable otherwise.
 - Nothing enters the queue without that approval.
 
-Artifact:
+Artifact — the canonical field set (`data/queue-entry.schema.json`; full example in
+`skills/publishing-ops/references/queue-entry.md`):
 
 ```yaml
-queue_entry:
-  asset: <ref>
-  revision: <hash or version>
-  approver: <name>
-  approved_at: <date>
-  scheduled_for: <date and slot>
-  reports: [limit_report, voice_report]
+asset_id: <platform-YYYYMMDD-slug>
+platform: <telegram|tiktok|youtube|threads>
+format: <format key under that platform in data/platform-specs.json>
+revision: <hex, >=8 chars>
+final_text: <string>
+media: [{ref: <path>, alt: <string or NONE>}]
+scheduled_for: <string>
+approvals: {account_id: <string>, permalink: <string>, channel: <string>,
+            words: <string>, at: <string>, revision: <must equal revision>}
+checks:
+  limits: [{key: <string>, exit: <0|1|2>, ran_at: <string>}]   # a list, so multi-cap assets work
+  voice: {status: <pass|fail|manual>, ran_at: <string>}
+rollback: <string>
 ```
 
-Fails when: the approver is unnamed, the revision is not pinned, or an edited asset kept its old
-approval.
+`revision` is the operator's hash of `final_text` plus media refs, at least 8 hex characters; the
+tool never computes it. `approvals.revision` must equal `revision`, so an edit invalidates the yes.
+
+`format` must be a key under `platform` in `data/platform-specs.json`; `checks.limits` is a list,
+one record per cap checked, and each `key` must resolve through `tools.specs.limit`. Validate the
+entry with `python tools/check_queue.py --entry entry.yaml` (0 valid, 1 invalid, 2 unreadable).
+
+Fails when: `approvals` is blank, `format` is not defined for the platform, `checks.limits` is
+empty or a key does not resolve, `rollback` or a media `ref` is blank, or an edited asset kept its
+old approval.
 
 ## Stage 7 — Measure
 

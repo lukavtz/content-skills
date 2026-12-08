@@ -1,0 +1,1 @@
+The checkout rebuild cost us a month of revenue and the trust of every customer who had to explain the failure to their own team. We shipped the patch on a Friday afternoon. Nobody noticed the failure until the following Monday. Then the refunds arrived. We fixed the queue in nine days and wrote the incident note.

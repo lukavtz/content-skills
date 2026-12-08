@@ -34,19 +34,51 @@ is how a number and its test drift apart.
 Change a limit's value only together with its test. A test left at the old number is a second,
 quieter source of truth.
 
+Duration and media records follow the same steps, with one extra rule: do not write a compound cap
+as a characters limit. A `video_seconds` record is checked by `--duration`; a `bytes` or `seconds`
+record, or a record carrying a `media` object, is checked by `--media-manifest`. A file-count record
+keeps `unit: count`, uses a key the checker recognises as a manifest count (`album_items`), and may
+add `min` for the documented lower bound. `media` accepts `max_bytes`, `min_width`, `max_width`,
+`min_height`, `max_height`, all positive integers; `min_width` must not exceed `max_width`, and the
+same for height. Test the at-limit pass, one-over fail, and the missing-record exit 2 separately.
+
+## Media manifest
+
+`--media-manifest PATH` reads one sidecar shaped as:
+
+```json
+{"files": [{"ref": "a.png", "width": 1280, "height": 720, "bytes": 204800, "seconds": 42}]}
+```
+
+Every field but `ref` is optional. A record in scope applies when its unit is `bytes` or `seconds`,
+when it has a `media` object, or when its key is a manifest file count (`album_items`); text and
+hashtag records are skipped. For an applying record, at least one file must carry the field it
+needs, else the run exits 2 naming that field. Extra manifest fields no record asks for are ignored.
+A file missing a field is skipped once the manifest carries that field elsewhere. Bitrate,
+aspect-ratio and orientation are not evaluated.
+
+## Durations
+
+`--duration SECONDS` resolves `video_seconds` in the named format, or at platform level when no
+format is given. It deliberately does not fall back from a format to a wider platform record: a
+format with only a platform duration is outside that format's recorded scope and exits 2.
+
 ## What this does not check
 
-A green run means "under the cap it checked" — the key the format is named for, or every key in scope
-when the format has no entry. Read the list before treating it as a release signal.
+A green run means "under the caps it checked": the format key plus hashtags, every text/count key
+under `--all`, the duration with `--duration`, or the manifest-backed media records with
+`--media-manifest`. Read the list before treating it as a release signal.
 
 - **Meaning.** Claims, logic, promises, sourcing, whether the post is worth reading.
 - **Tone and voice.** `brand-voice` owns that; a clean run says nothing about how the draft sounds.
 - **Platform policy.** Moderation categories, copyright, medical and financial claims, spam
   patterns, duplicate-content rules. A post can pass every cap and still be removed.
-- **Media.** Image dimensions, file size, video duration, bitrate and aspect ratio are recorded in
-  the data file but never evaluated by this tool against a text file.
-- **Counts.** `hashtags` is counted (`#`-prefixed tokens). Any other `count`-unit key is
-  unimplemented and makes the run exit 2, so it cannot pass silently.
+- **Media without a manifest.** Image dimensions, file size, video duration, bitrate and aspect
+  ratio are recorded but a text file carries none of them. Pass `--media-manifest` to evaluate
+  bytes, seconds, width, height and file count; bitrate, aspect ratio and orientation stay unchecked.
+- **Counts.** `hashtags` is counted (`#`-prefixed tokens). `album_items` is counted only from a
+  manifest. Any other `count`-unit key is unimplemented in text mode and makes the run exit 2, so it
+  cannot pass silently.
 - **Encoding reality.** A record may carry `counting` (`codepoints`, `utf16`, `utf8`); the checker
   honours it and defaults to code points. Set it when the platform's API counts differently — TikTok
   does (`utf16`). Threads' API counts bytes, but its record counts code points to match the app, so

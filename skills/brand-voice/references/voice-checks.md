@@ -8,6 +8,19 @@ check fails.
 Every value comes from the profile block the check names. Nothing here is decided by reading
 the draft for quality, register or "feel".
 
+## Running the checks
+
+`python tools/check_voice.py --profile voice.md --text-file draft.txt [--json]` reads `voice.md`,
+validates it against `data/voice-profile.schema.json`, and automates C1-C4, C7, C9 and C10. Exit 0
+means every implemented check passed; exit 1 names each failing check; exit 2 means the profile or
+draft cannot be read or the profile does not match the schema, and is never a pass. C5 and C6
+remain a manual rubric and are reported as `manual: C5, C6`.
+
+A banned-pattern row is a regular expression when it is written `/.../`, starts with `regex:`, or
+contains regex syntax such as `\b`, `(?:...)`, `[...]`, `.*` or `|`; every other row is literal.
+Literal banned patterns, `avoid` terms and `keep` terms match case-insensitively. Inside a table
+cell, a literal `|` is written `\|`.
+
 ## C1 — Sentence ceiling
 
 A sentence ends at `.`, `!`, or `?`; a line break inside a paragraph does not end one. Count

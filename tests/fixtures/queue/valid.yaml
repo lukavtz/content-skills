@@ -1,0 +1,32 @@
+asset_id: telegram-20261208-caption-move
+platform: telegram
+format: caption
+revision: 9f2c1ab4
+final_text: |
+  Один приём, который мы перестали использовать: писать подпись
+  до того, как выбрали кадр.
+
+  Кадр решает, что в подписи останется. Обратный порядок даёт текст,
+  который не помещается в 1 024 символа и режется на самом интересном.
+
+  Как у вас: сначала текст или сначала кадр?
+media:
+  - ref: media/2026-12-08-move.png
+    alt: "Два кадра рядом: подпись до и после"
+scheduled_for: "2026-12-08 09:00 MSK"
+approvals:
+  account_id: "tg:123456789"
+  permalink: "https://t.me/c/123456789/42"
+  channel: "one-to-one chat with the approver"
+  words: "yes, publish telegram-20261208-caption-move revision 9f2c1ab4"
+  at: "2026-12-07 18:42 MSK"
+  revision: 9f2c1ab4
+checks:
+  limits:
+    - key: caption
+      exit: 0
+      ran_at: "2026-12-07 18:30 MSK"
+  voice:
+    status: pass
+    ran_at: "2026-12-07 18:31 MSK"
+rollback: Delete the post and say so in the pinned message.

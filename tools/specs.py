@@ -14,6 +14,7 @@ DEFAULT_SPECS_PATH = Path(__file__).resolve().parents[1] / "data" / "platform-sp
 
 _UNITS = {"characters", "bytes", "seconds", "count"}
 _COUNTINGS = {"codepoints", "utf16", "utf8"}
+_MEDIA_KEYS = {"max_bytes", "min_width", "max_width", "min_height", "max_height"}
 
 
 class SpecError(Exception):
@@ -47,6 +48,33 @@ def _check_limit(key: str, entry: object, where: str) -> None:
         isinstance(counting, str) and counting in _COUNTINGS,
         f"{where}.{key}: bad counting {counting!r}",
     )
+    minimum = entry.get("min")
+    if minimum is not None:
+        _require(
+            isinstance(minimum, int) and not isinstance(minimum, bool) and minimum >= 0,
+            f"{where}.{key}: min must be a non-negative integer",
+        )
+        _require(minimum <= value, f"{where}.{key}: min must not exceed value")
+    media = entry.get("media")
+    if media is not None:
+        _require(isinstance(media, dict) and media, f"{where}.{key}: media must be an object")
+        for media_key, media_value in media.items():
+            _require(
+                media_key in _MEDIA_KEYS,
+                f"{where}.{key}.media: unexpected key {media_key!r}",
+            )
+            _require(
+                isinstance(media_value, int)
+                and not isinstance(media_value, bool)
+                and media_value > 0,
+                f"{where}.{key}.media.{media_key}: must be a positive integer",
+            )
+        for low, high in (("min_width", "max_width"), ("min_height", "max_height")):
+            if low in media and high in media:
+                _require(
+                    media[low] <= media[high],
+                    f"{where}.{key}.media: {low} must not exceed {high}",
+                )
 
 
 def _check_limits(limits: object, where: str) -> None:

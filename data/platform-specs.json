@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "platforms": {
     "telegram": {
       "display_name": "Telegram",
@@ -41,6 +41,56 @@
             }
           },
           "notes": "Caption attached to a photo, video or document. It is a tighter cap than a text post, so a draft that will ship as media caption must be checked with --format caption."
+        },
+        "album": {
+          "limits": {
+            "album_items": {
+              "value": 10,
+              "min": 2,
+              "unit": "count",
+              "source": [
+                "https://core.telegram.org/bots/api/methods/sendmediagroup"
+              ],
+              "verified": "2026-12-07",
+              "note": "One media group holds 2 to 10 items. The minimum is recorded as min; the maximum as value."
+            }
+          },
+          "notes": "One album notification. Media-only: check the count with --media-manifest."
+        },
+        "poll": {
+          "limits": {
+            "poll_question": {
+              "value": 300,
+              "min": 1,
+              "unit": "characters",
+              "source": [
+                "https://core.telegram.org/bots/api/methods/sendpoll",
+                "https://limits.tginfo.me/en"
+              ],
+              "verified": "2026-12-07",
+              "note": "Documented question cap is 300; community tracking reports 255, so a bot that must not fail should keep the question under 255."
+            },
+            "poll_option": {
+              "value": 100,
+              "min": 1,
+              "unit": "characters",
+              "source": [
+                "https://core.telegram.org/bots/api/types/inputpolloption"
+              ],
+              "verified": "2026-12-07"
+            },
+            "poll_options": {
+              "value": 12,
+              "min": 1,
+              "unit": "count",
+              "source": [
+                "https://core.telegram.org/bots/api/methods/sendpoll"
+              ],
+              "verified": "2026-12-07",
+              "note": "Number of answer options in one poll."
+            }
+          },
+          "notes": "Poll question and option caps. A poll needs a question and 1 to 12 options."
         }
       }
     },
@@ -136,6 +186,21 @@
           ],
           "verified": "2026-12-07",
           "note": "Above 60 hashtags YouTube ignores every hashtag on the video; at most 3 are shown above the title."
+        },
+        "thumbnail": {
+          "value": 52428800,
+          "unit": "bytes",
+          "source": [
+            "https://support.google.com/youtube/answer/72431",
+            "https://developers.google.com/youtube/v3/docs/thumbnails/set"
+          ],
+          "verified": "2026-12-07",
+          "note": "Desktop upload states 50 MB; the API states 50 MiB and 2 MiB for Movies. Dimensions are 3840x2160 (16:9) or 2160x3840 (9:16), minimum 640 px wide.",
+          "media": {
+            "max_width": 3840,
+            "max_height": 3840,
+            "min_width": 640
+          }
         }
       },
       "formats": {

@@ -1,0 +1,1 @@
+In this video we rebuild the checkout and explain every mistake. The cost was six full weeks of engineering time. Nobody noticed until Monday. The revenue recovered by the following June. We shipped the fix on a Friday and watched the numbers.

@@ -1,0 +1,31 @@
+{
+  "assets": [
+    {
+      "asset_id": "threads-20261120-baseline-a",
+      "platform": "threads",
+      "format": "post",
+      "published_at": "2026-11-20T11:00:00+00:00",
+      "age_hours": 336,
+      "views": 1100,
+      "replies": 31
+    },
+    {
+      "asset_id": "threads-20261124-baseline-b",
+      "platform": "threads",
+      "format": "post",
+      "published_at": "2026-11-24T11:00:00+00:00",
+      "age_hours": 240,
+      "views": 1300,
+      "replies": 36
+    },
+    {
+      "asset_id": "youtube-20261123-long-baseline",
+      "platform": "youtube",
+      "format": "long",
+      "published_at": "2026-11-23T15:00:00+00:00",
+      "age_hours": 360,
+      "views": 12000,
+      "intro_retention": 0.71
+    }
+  ]
+}

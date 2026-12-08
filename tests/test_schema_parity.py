@@ -68,3 +68,17 @@ def test_bogus_unit_and_counting_fail_schema_and_loader(tmp_path, shipped, schem
     target.write_text(json.dumps(broken), encoding="utf-8")
     with pytest.raises(SpecError):
         load(target)
+
+def test_bad_media_field_fails_schema_and_loader(tmp_path, shipped, schema):
+    broken = copy.deepcopy(shipped)
+    broken["platforms"]["youtube"]["limits"]["thumbnail"]["media"]["guess"] = 1
+
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(broken, schema)
+
+    target = tmp_path / "specs.json"
+    target.write_text(json.dumps(broken), encoding="utf-8")
+    from tools.specs import load
+
+    with pytest.raises(SpecError):
+        load(target)

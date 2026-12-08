@@ -44,6 +44,14 @@ Seven fields before any diagnosis. A missing field is itself the first finding: 
 | Baseline | same format and length band, the account's own recent posts, same measurement window | cross-account and cross-platform figures are the counting trap (`growth-loops.md#1-attention-economics`) |
 | What changed | the last content or cadence change and its date | otherwise an old change is attributed to a new post |
 
+**Machine-readable intake.** When the account has a JSON export, run
+`python tools/read_week.py --metrics week.json --baseline baseline.json` first. It validates the
+export against `data/metrics.schema.json`, joins every row to the queue entry's `asset_id`, sorts by
+`published_at`, and prints one flag per asset: `TOO_YOUNG` (<48 h), `LOW_SAMPLE` (<100 views),
+`NO_BASELINE` (no same-format baseline for the account) or `READY`. It stops at the gates; it never
+names a cause. `--json` returns the same intake for an agent. Without an export, fill the seven
+fields from the panel by hand and mark what is missing.
+
 **Stop at day one.** Under 48 hours and under 100 views the reading is the sample, not the content: retention is still processing, and Shorts are "continuously resurfaced … over days or even weeks", so the first hours sample subscribers rather than distribution (`growth-loops.md#6-measurement-discipline`). Return the asset to the queue and say when to read it.
 
 If the operator brings one asset and no baseline, the answer is not a cause. It is the experiment that builds one: n≥2 posts of the same format and length band, recorded, before any verdict.

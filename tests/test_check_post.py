@@ -156,6 +156,8 @@ def shipped():
     [
         ("telegram", None, "post_text", 4096),
         ("telegram", "caption", "caption", 1024),
+        ("telegram", "poll", "poll_question", 300),
+        ("telegram", "poll", "poll_option", 100),
         ("threads", None, "post_text", 500),
         ("tiktok", "video", "caption", 2200),
         ("tiktok", "carousel", "title", 90),
@@ -188,6 +190,25 @@ def test_shipped_long_form_title_caps_at_100():
     assert [(v.limit_key, v.actual, v.maximum) for v in violations] == [
         ("title", 101, 100)
     ]
+
+
+def test_shipped_telegram_album_records_the_documented_range():
+    record = shipped()["platforms"]["telegram"]["formats"]["album"]["limits"]["album_items"]
+    assert (record["min"], record["value"], record["unit"]) == (2, 10, "count")
+
+
+def test_shipped_telegram_poll_records_question_and_option_caps():
+    limits = shipped()["platforms"]["telegram"]["formats"]["poll"]["limits"]
+    assert limits["poll_question"]["value"] == 300
+    assert limits["poll_option"]["value"] == 100
+    assert limits["poll_options"]["value"] == 12
+
+
+def test_shipped_youtube_thumbnail_is_a_media_record_not_text():
+    record = shipped()["platforms"]["youtube"]["limits"]["thumbnail"]
+    assert record["unit"] == "bytes"
+    assert record["value"] == 52428800
+    assert record["media"] == {"max_width": 3840, "max_height": 3840, "min_width": 640}
 
 
 def test_long_form_title_cli_needs_key_title(tmp_path):
@@ -498,3 +519,195 @@ def test_crlf_trailing_newline_is_not_counted(tmp_path):
     draft.write_bytes(("x" * 500 + "\r\n").encode("utf-8"))
     result = run_cli("--platform", "threads", "--text-file", str(draft))
     assert result.returncode == 0, result.stderr
+
+
+# --- duration: the recorded video_seconds is now evaluated ---
+
+
+def test_duration_at_limit_passes_and_one_over_fails():
+    at_limit = run_cli("--platform", "youtube", "--format", "short", "--duration", "180")
+    assert at_limit.returncode == 0, at_limit.stdout + at_limit.stderr
+    assert b"video_seconds" in at_limit.stdout
+
+    over = run_cli("--platform", "youtube", "--format", "short", "--duration", "181")
+    assert over.returncode == 1
+    assert over.stdout.strip() == b"video_seconds: 181 seconds exceeds 180"
+
+
+def test_duration_uses_platform_record_without_a_format():
+    at_limit = run_cli("--platform", "tiktok", "--duration", "3600")
+    assert at_limit.returncode == 0, at_limit.stdout + at_limit.stderr
+
+    over = run_cli("--platform", "tiktok", "--duration", "3601")
+    assert over.returncode == 1
+    assert over.stdout.strip() == b"video_seconds: 3601 seconds exceeds 3600"
+
+
+def test_duration_missing_record_exits_2_naming_video_seconds():
+    result = run_cli("--platform", "telegram", "--duration", "42")
+    assert result.returncode == 2
+    assert b"video_seconds" in result.stderr
+    assert b"Traceback" not in result.stderr
+
+
+def test_duration_format_without_record_does_not_fall_back_to_platform():
+    # tiktok has a platform video_seconds record, but the video format does not;
+    # the named format must resolve, not borrow a wider scope
+    result = run_cli("--platform", "tiktok", "--format", "video", "--duration", "60")
+    assert result.returncode == 2
+    assert b"video_seconds" in result.stderr
+
+
+# --- media manifest: bytes, dimensions, seconds and file count ---
+
+
+def _manifest(tmp_path, records):
+    path = tmp_path / "media.json"
+    path.write_text(json.dumps({"files": records}), encoding="utf-8")
+    return path
+
+
+def test_media_manifest_thumbnail_at_limit_passes(tmp_path):
+    manifest = _manifest(
+        tmp_path,
+        [{"ref": "thumb.jpg", "bytes": 52428800, "width": 3840, "height": 3840}],
+    )
+    result = run_cli(
+        "--platform", "youtube", "--media-manifest", str(manifest)
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert b"ok: youtube media within limits" in result.stdout
+
+
+def test_media_manifest_thumbnail_over_limit_fails(tmp_path):
+    manifest = _manifest(
+        tmp_path,
+        [{"ref": "thumb.jpg", "bytes": 52428801, "width": 3840, "height": 3840}],
+    )
+    result = run_cli("--platform", "youtube", "--media-manifest", str(manifest))
+    assert result.returncode == 1
+    assert result.stdout.strip() == (
+        b"thumbnail: 52428801 bytes exceeds 52428800 (thumb.jpg)"
+    )
+
+
+def test_media_manifest_dimension_over_limit_fails(tmp_path):
+    manifest = _manifest(
+        tmp_path,
+        [{"ref": "thumb.jpg", "bytes": 1000, "width": 3841, "height": 2160}],
+    )
+    result = run_cli("--platform", "youtube", "--media-manifest", str(manifest))
+    assert result.returncode == 1
+    assert b"thumbnail: 3841 width exceeds 3840 (thumb.jpg)" in result.stdout
+
+
+def test_media_manifest_missing_record_field_exits_2_naming_it(tmp_path):
+    manifest = _manifest(tmp_path, [{"ref": "thumb.jpg", "bytes": 1000}])
+    result = run_cli("--platform", "youtube", "--media-manifest", str(manifest))
+    assert result.returncode == 2
+    assert b"width" in result.stderr
+    assert b"thumbnail" in result.stderr
+    assert b"Traceback" not in result.stderr
+
+
+def test_media_manifest_missing_seconds_for_scope_record_exits_2(tmp_path):
+    manifest = _manifest(
+        tmp_path,
+        [{"ref": "thumb.jpg", "bytes": 1000, "width": 1280, "height": 720}],
+    )
+    result = run_cli(
+        "--platform", "youtube", "--format", "short",
+        "--media-manifest", str(manifest),
+    )
+    assert result.returncode == 2
+    assert b"seconds" in result.stderr
+
+
+def test_media_manifest_checks_recorded_video_seconds(tmp_path):
+    at_limit = _manifest(tmp_path, [{"ref": "clip.mp4", "seconds": 3600}])
+    result = run_cli(
+        "--platform", "tiktok", "--format", "video",
+        "--media-manifest", str(at_limit),
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+    over = _manifest(tmp_path, [{"ref": "clip.mp4", "seconds": 3601}])
+    result = run_cli(
+        "--platform", "tiktok", "--format", "video",
+        "--media-manifest", str(over),
+    )
+    assert result.returncode == 1
+    assert result.stdout.strip() == (
+        b"video_seconds: 3601 seconds exceeds 3600 (clip.mp4)"
+    )
+
+
+def test_media_manifest_counts_telegram_album_items(tmp_path):
+    ten = _manifest(tmp_path, [{"ref": f"{i}.png"} for i in range(10)])
+    result = run_cli(
+        "--platform", "telegram", "--format", "album",
+        "--media-manifest", str(ten),
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+    eleven = _manifest(tmp_path, [{"ref": f"{i}.png"} for i in range(11)])
+    result = run_cli(
+        "--platform", "telegram", "--format", "album",
+        "--media-manifest", str(eleven),
+    )
+    assert result.returncode == 1
+    assert result.stdout.strip() == b"album_items: 11 files exceeds 10"
+
+
+def test_media_manifest_enforces_the_album_minimum(tmp_path):
+    one = _manifest(tmp_path, [{"ref": "only.png"}])
+    result = run_cli(
+        "--platform", "telegram", "--format", "album",
+        "--media-manifest", str(one),
+    )
+    assert result.returncode == 1
+    assert b"album_items: 1 files is below the minimum 2" in result.stdout
+
+
+def test_media_manifest_invalid_shape_exits_2(tmp_path):
+    manifest = tmp_path / "media.json"
+    manifest.write_text(json.dumps({"files": "nope"}), encoding="utf-8")
+    result = run_cli("--platform", "youtube", "--media-manifest", str(manifest))
+    assert result.returncode == 2
+    assert b"files" in result.stderr
+    assert b"Traceback" not in result.stderr
+
+
+# --- hashtags by default, and --all ---
+
+
+def test_default_run_checks_hashtags_beside_the_format_key(tmp_path):
+    caption = tmp_path / "caption.txt"
+    caption.write_text(" ".join(f"#tag{i}" for i in range(6)), encoding="utf-8")
+    result = run_cli("--platform", "tiktok", "--format", "video", "--text-file", str(caption))
+    assert result.returncode == 1
+    assert result.stdout.strip() == b"hashtags: 6 hashtags exceeds 5"
+
+
+def test_all_reports_every_text_and_count_violation(tmp_path):
+    caption = tmp_path / "caption.txt"
+    caption.write_text("x" * 2201 + " #a #b #c #d #e #f", encoding="utf-8")
+    result = run_cli(
+        "--platform", "tiktok", "--format", "video", "--text-file", str(caption),
+        "--all",
+    )
+    assert result.returncode == 1
+    lines = result.stdout.decode().splitlines()
+    assert any(line.startswith("caption:") for line in lines)
+    assert any(line.startswith("hashtags:") for line in lines)
+    assert len(lines) == 2
+
+
+def test_all_and_key_are_mutually_exclusive(tmp_path):
+    draft = tmp_path / "draft.txt"
+    draft.write_text("x", encoding="utf-8")
+    result = run_cli(
+        "--platform", "tiktok", "--format", "video", "--text-file", str(draft),
+        "--all", "--key", "caption",
+    )
+    assert result.returncode == 2

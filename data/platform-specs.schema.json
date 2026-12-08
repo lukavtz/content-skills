@@ -23,17 +23,31 @@
         "pattern": "^(https?://\\S+|docs/research/[a-z0-9-]+\\.md#[a-z0-9-]+)$"
       }
     },
+    "media": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "max_bytes": { "type": "integer", "minimum": 1 },
+        "min_width": { "type": "integer", "minimum": 1 },
+        "max_width": { "type": "integer", "minimum": 1 },
+        "min_height": { "type": "integer", "minimum": 1 },
+        "max_height": { "type": "integer", "minimum": 1 }
+      }
+    },
     "limit": {
       "type": "object",
       "required": ["value", "source", "verified"],
       "additionalProperties": false,
       "properties": {
         "value": { "type": "integer", "minimum": 1 },
+        "min": { "type": "integer", "minimum": 0 },
         "unit": { "type": "string", "enum": ["characters", "bytes", "seconds", "count"] },
         "counting": { "type": "string", "enum": ["codepoints", "utf16", "utf8"], "default": "codepoints" },
         "source": { "$ref": "#/$defs/source" },
         "verified": { "type": "string", "format": "date" },
-        "note": { "type": "string" }
+        "note": { "type": "string" },
+        "media": { "$ref": "#/$defs/media" }
       }
     },
     "platform": {

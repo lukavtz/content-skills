@@ -4,9 +4,10 @@
 The schema is JSON Schema, and CI runs in an environment with no third-party
 validator, so the rules are transcribed here by the field they constrain:
 required keys, closed objects, positive integer values, the unit and counting
-enums, the source pattern, the date format, and the ranking-signal enums. A limit that
-loses its ``source`` is exactly the failure this exists to catch: prose that
-rots is invisible, a record without provenance is a number nobody can re-check.
+enums, the source pattern, the date format, the ``min`` lower bound, the nested
+``media`` block, and the ranking-signal enums. A limit that loses its ``source``
+is exactly the failure this exists to catch: prose that rots is invisible, a
+record without provenance is a number nobody can re-check.
 
 Usage::
 
@@ -33,13 +34,39 @@ SOURCE = re.compile(r"^(https?://\S+|docs/research/[a-z0-9-]+\.md#[a-z0-9-]+)$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 PLATFORM_KEYS = {"display_name", "limits", "formats", "ranking_signals"}
-LIMIT_KEYS = {"value", "unit", "counting", "source", "verified", "note"}
+LIMIT_KEYS = {"value", "min", "unit", "counting", "source", "verified", "note", "media"}
+MEDIA_KEYS = {"max_bytes", "min_width", "max_width", "min_height", "max_height"}
 FORMAT_KEYS = {"limits", "notes"}
 SIGNAL_KEYS = {"signal", "weight", "source", "evidence"}
 
 
 def _extra(obj: dict, allowed: set[str]) -> list[str]:
     return sorted(set(obj) - allowed)
+
+
+def _check_media(media: object, where: str, add) -> None:
+    if not isinstance(media, dict) or not media:
+        add(where, "must be a non-empty object")
+        return
+    for key in _extra(media, MEDIA_KEYS):
+        add(f"{where}.{key}", "unexpected key")
+    for key in sorted(media):
+        if key not in MEDIA_KEYS:
+            continue
+        value = media[key]
+        if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+            add(f"{where}.{key}", "must be a positive integer")
+    for low, high in (("min_width", "max_width"), ("min_height", "max_height")):
+        if low in media and high in media:
+            low_value, high_value = media[low], media[high]
+            if (
+                isinstance(low_value, int)
+                and isinstance(high_value, int)
+                and not isinstance(low_value, bool)
+                and not isinstance(high_value, bool)
+                and low_value > high_value
+            ):
+                add(where, f"{low} must not exceed {high}")
 
 
 def _check_limit(entry: object, where: str, add) -> None:
@@ -76,6 +103,22 @@ def _check_limit(entry: object, where: str, add) -> None:
     note = entry.get("note")
     if note is not None and not isinstance(note, str):
         add(f"{where}.note", "must be a string")
+    minimum = entry.get("min")
+    if "min" in entry and (
+        not isinstance(minimum, int) or isinstance(minimum, bool) or minimum < 0
+    ):
+        add(f"{where}.min", "must be a non-negative integer")
+    elif (
+        isinstance(minimum, int)
+        and not isinstance(minimum, bool)
+        and isinstance(value, int)
+        and not isinstance(value, bool)
+        and minimum > value
+    ):
+        add(f"{where}.min", "must not exceed value")
+    media = entry.get("media")
+    if media is not None:
+        _check_media(media, f"{where}.media", add)
 
 
 def _check_limits(limits: object, where: str, add) -> None:

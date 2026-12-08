@@ -150,3 +150,42 @@ def test_cli_reports_findings_and_exits_1(tmp_path: Path) -> None:
     bad = tmp_path / "bad.json"
     bad.write_text(json.dumps(specs), encoding="utf-8")
     assert vs.main([str(bad)]) == 1
+
+
+def test_media_block_accepts_bounded_dimensions() -> None:
+    specs = minimal()
+    specs["platforms"]["alpha"]["limits"]["thumbnail"] = {
+        "value": 52428800,
+        "unit": "bytes",
+        "source": ["https://example.com/thumbnail"],
+        "verified": "2026-12-07",
+        "media": {"min_width": 640, "max_width": 3840, "max_height": 3840},
+    }
+    assert vs.validate(specs) == []
+
+
+def test_media_block_rejects_unknown_and_nonpositive_fields() -> None:
+    specs = minimal()
+    specs["platforms"]["alpha"]["limits"]["thumbnail"] = {
+        "value": 52428800,
+        "unit": "bytes",
+        "source": ["https://example.com/thumbnail"],
+        "verified": "2026-12-07",
+        "media": {"max_width": 0, "guess": 1},
+    }
+    findings = vs.validate(specs)
+    assert any("media.guess" in f and "unexpected key" in f for f in findings), findings
+    assert any("media.max_width" in f and "positive integer" in f for f in findings), findings
+
+
+def test_min_greater_than_value_fails() -> None:
+    specs = minimal()
+    specs["platforms"]["alpha"]["limits"]["post_text"]["min"] = 200
+    findings = vs.validate(specs)
+    assert any("min" in f and "must not exceed value" in f for f in findings), findings
+
+
+def test_min_below_value_is_valid() -> None:
+    specs = minimal()
+    specs["platforms"]["alpha"]["limits"]["post_text"]["min"] = 0
+    assert vs.validate(specs) == []

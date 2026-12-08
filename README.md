@@ -1,16 +1,23 @@
 <p align="center"><img src="./assets/readme/hero.png" width="100%" alt="content-skills: 14 Agent Skills for one loop from research to measurement across Telegram, TikTok, YouTube and Threads"></p>
 
+<p align="center">
+  <a href="https://github.com/lukavtz/content-skills/actions/workflows/ci.yml"><img src="https://github.com/lukavtz/content-skills/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-F0A03C?labelColor=0A0B0D" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/skills-14-F0A03C?labelColor=0A0B0D" alt="14 skills">
+  <img src="https://img.shields.io/badge/sources-166-F0A03C?labelColor=0A0B0D" alt="166 cited sources">
+</p>
+
 **English** · [Русский](#русский)
 
 ## What this is
-This pack gives an agent one weekly loop for Telegram, TikTok, YouTube and Threads: 14 skills from research to measurement, backed by 166 cited sources. The loop ends at a deterministic check, so a draft either fits the 20 recorded platform limits or the run names the limit it broke.
+This pack gives an agent one weekly loop for Telegram, TikTok, YouTube and Threads: 14 skills from research to measurement, backed by 166 cited sources. The loop ends at a deterministic check, so a draft either fits the 25 recorded platform limits or the run names the limit it broke.
 
 The outcome is a publishable week with fewer invented claims and fewer rejected drafts: every skill cites `docs/research/` instead of improvising, and `tools/check_post.py` returns exit 0, 1 or 2.
 
 ## The gate
 ![Platform limit check: a caption over 1024 characters fails, a valid caption passes, an unknown platform exits 2](./assets/readme/gate.svg)
 
-All 20 hard limits in `data/platform-specs.json` carry a source URL and a verification date. The checker counts in the unit the platform enforces and exits 1 on a violation, 2 on anything unknown.
+All 25 hard limits in `data/platform-specs.json` carry a source URL and a verification date. The checker counts in the unit the platform enforces and exits 1 on a violation, 2 on anything unknown.
 
 ```sh
 python tools/check_post.py --platform telegram --format caption --text-file tests/fixtures/drafts/caption-1100.txt
@@ -68,7 +75,7 @@ cp -r skills/hook-engine ~/.claude/skills/
 ```
 
 ## Evidence
-`docs/research/` holds five cited files — [telegram.md](docs/research/telegram.md), [tiktok.md](docs/research/tiktok.md), [youtube.md](docs/research/youtube.md), [threads.md](docs/research/threads.md) and [growth-loops.md](docs/research/growth-loops.md) — built from 166 distinct sources and labelled documented, practitioner or unproven. `data/platform-specs.json` records 20 hard limits, each with a source URL and a verification date. Skills cite these files; they do not restate them.
+`docs/research/` holds five cited files — [telegram.md](docs/research/telegram.md), [tiktok.md](docs/research/tiktok.md), [youtube.md](docs/research/youtube.md), [threads.md](docs/research/threads.md) and [growth-loops.md](docs/research/growth-loops.md) — built from 166 distinct sources and labelled documented, practitioner or unproven. `data/platform-specs.json` records 25 hard limits, each with a source URL and a verification date. Skills cite these files; they do not restate them.
 
 ## Limits
 - **URLs are not re-fetched.** Each source has a verification date; a page can change after it.
@@ -85,7 +92,7 @@ assets/readme/    hero.png + gate.svg used below
 skills/           14 skills, one SKILL.md each
 data/             platform limits + JSON schema
 tools/            check_post.py, validate_specs.py, validate_skills.py
-tests/            149 tests + fixtures
+tests/            284 tests + fixtures
 docs/             SPEC, ADR, 5 research files
 raw/              cloned corpora (gitignored; tools/fetch_raw.sh)
 ```
@@ -97,7 +104,7 @@ uv run python -m pytest -q
 uv run python tools/validate_skills.py skills
 ```
 
-149 tests, no network, no clock, no locale dependence. `validate_skills.py` uses optional PyYAML and exits 3 when it is absent.
+284 tests, no network, no clock, no locale dependence. `validate_skills.py` uses optional PyYAML and exits 3 when it is absent.
 
 MIT licensed.
 
@@ -108,14 +115,14 @@ MIT licensed.
 [English](#what-this-is) · **Русский**
 
 ## Что это
-Пак даёт агенту один недельный цикл для Telegram, TikTok, YouTube и Threads: 14 навыков от исследования до измерения и 166 источников с цитатами. Цикл заканчивается детерминированной проверкой: черновик либо укладывается в 20 записанных лимитов платформ, либо запуск называет нарушенный лимит.
+Пак даёт агенту один недельный цикл для Telegram, TikTok, YouTube и Threads: 14 навыков от исследования до измерения и 166 источников с цитатами. Цикл заканчивается детерминированной проверкой: черновик либо укладывается в 25 записанных лимитов платформ, либо запуск называет нарушенный лимит.
 
 Результат — неделя, которую можно публиковать, с меньшим числом выдуманных утверждений и отклонённых черновиков: каждый навык цитирует `docs/research/`, а `tools/check_post.py` возвращает код 0, 1 или 2.
 
 ## Проверка лимитов
 ![Проверка лимитов платформы: подпись длиннее 1024 символов не проходит, корректная подпись проходит, неизвестная платформа даёт код 2](./assets/readme/gate.svg)
 
-Все 20 жёстких лимитов в `data/platform-specs.json` имеют ссылку на источник и дату проверки. Проверка считает в той единице, которую применяет платформа, и возвращает 1 при нарушении и 2 при неизвестном входе.
+Все 25 жёстких лимитов в `data/platform-specs.json` имеют ссылку на источник и дату проверки. Проверка считает в той единице, которую применяет платформа, и возвращает 1 при нарушении и 2 при неизвестном входе.
 
 ```sh
 python tools/check_post.py --platform telegram --format caption --text-file tests/fixtures/drafts/caption-1100.txt
@@ -173,7 +180,7 @@ cp -r skills/hook-engine ~/.claude/skills/
 ```
 
 ## Доказательная база
-`docs/research/` содержит пять файлов с цитатами — [telegram.md](docs/research/telegram.md), [tiktok.md](docs/research/tiktok.md), [youtube.md](docs/research/youtube.md), [threads.md](docs/research/threads.md) и [growth-loops.md](docs/research/growth-loops.md) — собранных из 166 разных источников; утверждения помечены как документированные, практические или неподтверждённые. `data/platform-specs.json` хранит 20 жёстких лимитов, у каждого есть ссылка на источник и дата проверки. Навыки цитируют эти файлы и не пересказывают их.
+`docs/research/` содержит пять файлов с цитатами — [telegram.md](docs/research/telegram.md), [tiktok.md](docs/research/tiktok.md), [youtube.md](docs/research/youtube.md), [threads.md](docs/research/threads.md) и [growth-loops.md](docs/research/growth-loops.md) — собранных из 166 разных источников; утверждения помечены как документированные, практические или неподтверждённые. `data/platform-specs.json` хранит 25 жёстких лимитов, у каждого есть ссылка на источник и дата проверки. Навыки цитируют эти файлы и не пересказывают их.
 
 ## Ограничения
 - **Ссылки не перезапрашиваются.** У каждого источника есть дата проверки; страница может измениться после неё.
@@ -190,7 +197,7 @@ assets/readme/    hero.png + gate.svg для этой страницы
 skills/           14 навыков, по одному SKILL.md
 data/             лимиты платформ + JSON-схема
 tools/            check_post.py, validate_specs.py, validate_skills.py
-tests/            149 тестов + фикстуры
+tests/            284 тестов + фикстуры
 docs/             SPEC, ADR, 5 файлов исследований
 raw/              склонированные корпуса (в gitignore; tools/fetch_raw.sh)
 ```
@@ -202,6 +209,6 @@ uv run python -m pytest -q
 uv run python tools/validate_skills.py skills
 ```
 
-149 тестов, без сети, без часов, без зависимости от локали. `validate_skills.py` использует необязательный PyYAML и завершается с кодом 3, если его нет.
+284 тестов, без сети, без часов, без зависимости от локали. `validate_skills.py` использует необязательный PyYAML и завершается с кодом 3, если его нет.
 
 Лицензия MIT.

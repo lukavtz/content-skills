@@ -1,0 +1,29 @@
+asset_id: tiktok-20261208-hashtag-cut
+platform: tiktok
+format: video
+revision: abcdef12
+final_text: |
+  A twenty-second cut. #move #caption
+media:
+  - ref: media/2026-12-08-cut.mp4
+    alt: NONE
+scheduled_for: "2026-12-09 18:00 MSK"
+approvals:
+  account_id: "tiktok:operator"
+  permalink: "https://www.tiktok.com/@operator/video/123"
+  channel: "admin-only group"
+  words: "yes for revision abcdef12"
+  at: "2026-12-07 19:10 MSK"
+  revision: abcdef12
+checks:
+  limits:
+    - key: caption
+      exit: 0
+      ran_at: "2026-12-07 19:00 MSK"
+    - key: hashtags
+      exit: 0
+      ran_at: "2026-12-07 19:00 MSK"
+  voice:
+    status: manual
+    ran_at: "2026-12-07 19:01 MSK"
+rollback: Delete the video and tell the group in the pinned message.

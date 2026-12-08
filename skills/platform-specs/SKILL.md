@@ -12,11 +12,10 @@ license: MIT
 metadata:
   version: 0.1.0
   platforms: [telegram, tiktok, youtube, threads]
-  updated: 2026-12-07
+  updated: 2026-12-08
 ---
 
 # Platform specs
-
 A platform limit is a number with a source and a date, not an opinion. The gate is a table lookup:
 the draft either fits every recorded character cap or the run names each cap it broke. Nothing here
 judges the draft. A caption that fits is still a bad caption; this skill only guarantees it will not
@@ -27,11 +26,9 @@ Counting is per record, because platforms disagree: `codepoints` (the default, `
 (UTF-16 code units, as TikTok's API counts) or `utf8` (bytes). Only TikTok's caption records set it
 today; Threads is counted in code points to match the app even though its API counts bytes. A record
 that omits `counting` counts code points. A trailing newline in the draft file is dropped, because
-the platform never receives it. `count` limits (`hashtags`) are evaluated;
-any other `count` key is unimplemented and exits 2 rather than passing.
-
+the platform never receives it. `hashtags` and manifest-backed file counts are evaluated; any other
+`count` key is unimplemented and exits 2 rather than passing.
 ## When this fires
-
 - A draft is about to leave the pack, and the next step is a human approval or a queue entry.
 - A caption, title or description is being reused on a second platform: the same 1,100 characters
   pass a Telegram text post and fail a Telegram media caption.
@@ -44,57 +41,62 @@ any other `count` key is unimplemented and exits 2 rather than passing.
 Not for judging quality: whether a draft sounds like the channel is `brand-voice`, whether the
 opening earns the next second is `hook-engine`. Not for approval or publishing: `publishing-ops`
 owns the human gate. A green run here is one condition met, not a release.
-
 ## The gate
-
 Run from the repo root with the draft saved as UTF-8 text:
 
 ```sh
 python tools/check_post.py --platform telegram --format caption --text-file draft.txt
 ```
 
-`--platform` is required. `--format` is optional and scopes the run to that format's own key.
-`--key` picks the limit to check; without it the format's key is used (`youtube/long` →
-`description`, `youtube/short` → `title`, `tiktok/video` → `caption`, `tiktok/carousel` → `title`,
-`telegram/caption` → `caption`, `telegram/post` → `post_text`, `threads/post` → `post_text`), and a
-format with no entry checks every text limit in scope. `--text-file` is required. `--specs` points at
-a different data file; the default is the repo's `data/platform-specs.json`, resolved from the tool's
-own location, so the working directory does not change which numbers are used. The resolved path is
-printed on every run, so a verdict can be audited; a `--specs` file outside the repository needs
-`--allow-custom-specs`. `--json` swaps the human line for a machine-readable payload. A TikTok
-carousel is two fields, so the default run measures the 90-character title and a normal carousel
-description needs its own run with `--key description`.
+`--platform` is required. `--format` scopes the run to that format's key; `--key` picks another
+(`youtube/long` → `description`, `youtube/short` → `title`, `tiktok/video` → `caption`,
+`tiktok/carousel` → `title`, `telegram/caption` → `caption`, `telegram/post` → `post_text`,
+`telegram/poll` → `poll_question`, `threads/post` → `post_text`). A scope with `hashtags` checks it
+beside the default key; `--all` checks every text/count limit. At least one of `--text-file`,
+`--duration` or `--media-manifest` is required. `--specs` selects another data file and prints its
+absolute path; outside the repo it needs `--allow-custom-specs`. `--json` is machine-readable. A
+TikTok carousel is two fields: the default checks the 90-character title, `--key description` the rest.
+
+`--duration SECONDS` checks the format's `video_seconds` record, or the platform's when no format is
+given. It exits 2 when that exact scope has no duration record, so a missing number is not a pass.
+`--media-manifest PATH` reads `{"files": [{"ref": "a.png", "width": 1280, "height": 720,
+"bytes": 204800, "seconds": 42}]}` and checks every `bytes`, `seconds`, `media` dimension and
+file-count record in scope. A record that applies but whose field the manifest lacks exits 2 naming
+the field; a field no record asks for is ignored. Text and hashtag records are skipped, since a
+manifest carries no text.
 
 | Exit | Meaning | What the caller does |
 |---|---|---|
 | 0 | every checked limit for the scope is met | continue; do not read it as quality |
-| 1 | at least one violation; each one printed as `key: actual characters exceeds maximum` | cut or re-scope the draft, then re-run |
-| 2 | usage error, unreadable file, or unknown platform, format or limit set | fix the call or the data file; never treat as pass |
+| 1 | at least one violation; each one printed as `key: actual unit exceeds maximum` | cut or re-scope the artifact, then re-run |
+| 2 | usage error, unreadable file, or unknown platform, format, limit, duration or media record | fix the call or the data file; never treat as pass |
 
-A violation is a frozen record with four fields: `limit_key`, `actual`, `maximum`, `message`. The
-CLI prints `message`; `--json` prints `limit_key`, `actual`, `maximum` and `message` under
-`violations`, alongside the `platform` and `format` that were asked for.
+A violation is a frozen record with `limit_key`, `actual`, `maximum`, `message`, plus `minimum` when
+a lower bound was broken. The CLI prints `message`; `--json` prints the fields under `violations`,
+alongside the `platform` and `format` that were asked for.
 
 Format limits are merged onto the platform limits, not substituted for them: a same-named key
 replaces the platform entry, a new key adds a second cap. `check()` with no key applies that whole
 merged scope, which answers "is this text too long for any cap here". The CLI narrows it to one key
 so a normal run is not surprising: `--format long` on YouTube measures the description, and a
 long-form title needs `--key title` (or `--format short`). A limit whose unit is not `characters` is
-stored but not evaluated as text length: `count` keys are counted (`hashtags` only; any other `count`
-key exits 2) and `seconds` and `bytes` records are outside this check.
+stored but outside the text check: `count` keys are counted (`hashtags`; any other `count` key exits
+2 unless a manifest answers it as a file count) and `seconds` and `bytes` records are evaluated only
+by `--duration` and `--media-manifest`.
 
 Fail-closed rules, all exit 2:
 
 - unknown platform, unknown format;
 - a scope that resolves to no text limit at all (`no text limits defined`);
+- a duration scope with no `video_seconds` record;
+- a media scope with no media record, or a manifest that is unreadable, malformed, or missing a
+  field an applying record needs;
 - a specs file that is missing, unreadable, invalid JSON, or the wrong shape;
 - a text file that is missing or not decodable as UTF-8.
 
 None of these print a pass and none print a traceback. An unknown limit is an error, never a silent
 green.
-
 ## The data file
-
 `../../data/platform-specs.json` is the only source of numbers. Its shape is fixed by
 `../../data/platform-specs.schema.json` and validated by `../../tools/validate_specs.py`.
 
@@ -138,7 +140,10 @@ green.
 - Limit record: `value` is a positive integer, `unit` is one of `characters`, `bytes`, `seconds`,
   `count` and defaults to `characters` when omitted, `source` is a non-empty array of `http(s)` URLs
   or `docs/research/<file>.md#<anchor>` references, `verified` is the date the source was read.
-  `note` is optional and carries the caveat that does not fit the value.
+  `note` is optional and carries the caveat that does not fit the value. `min` is an optional
+  non-negative lower bound (the Telegram album is 2–10 items). `media` is an optional object with
+  `max_bytes`, `min_width`, `max_width`, `min_height` or `max_height`; it marks a compound media
+  record that `--media-manifest` evaluates, never a text length.
 - A format's `limits` block is read on top of the platform's: a same-named key overrides, a new key
   adds a second cap that also applies.
 
@@ -147,11 +152,9 @@ Every limit in the shipped file, with its key path, value, unit, source and veri
 number.
 
 Adding or correcting a limit is a seven-step edit ending in a test: `references/limit-maintenance.md`.
-The same file lists what a green run does not cover — meaning, voice, policy, media, byte-counting
-platforms — and why the gate refuses rather than warns.
-
+The same file lists what a green run does not cover — meaning, voice, policy, media without a
+manifest, byte-counting platforms — and why the gate refuses rather than warns.
 ## Worked example
-
 A 1,100-character caption for a Telegram photo. Save it as `draft.txt` and run the two scopes:
 
 ```sh
@@ -194,9 +197,7 @@ python tools/check_post.py --platform telegram --format caption --text-file draf
   ]
 }
 ```
-
 ## Failure modes
-
 | Symptom | Cause | Fix |
 |---|---|---|
 | exit 2, `unknown platform` | typo, or the platform is not in the data file | use a key the file defines; add the platform only with sourced limits |
@@ -206,9 +207,7 @@ python tools/check_post.py --platform telegram --format caption --text-file draf
 | exit 0, but the app rejects the draft | a stricter artifact cap exists, or the platform counts bytes | record the tighter cap as its own sourced record, with the unit the platform uses |
 | a text post passes, but the media caption is cut | the wrong scope was checked | re-run with `--format caption` or the platform's equivalent |
 | numbers drift after a platform change | stale `verified` date | re-open the source, update value and date, update the test |
-
 ## References
-
 - `references/specs-reference.md` — every recorded limit with key path, value, unit, source and
   verification date; read when quoting a number instead of running the checker.
 - `references/limit-maintenance.md` — the add-a-limit procedure with its test step, the list of

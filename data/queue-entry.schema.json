@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/lukavtz/content-skills/data/queue-entry.schema.json",
+  "title": "Queue entry",
+  "description": "One approved asset waiting for its slot. The canonical field set shared by skills/content-operator/references/weekly-loop.md and skills/publishing-ops/SKILL.md. The revision hash is the operator's; this schema only constrains its shape and cannot compare approvals.revision with revision, which tools/check_queue.py does.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "asset_id",
+    "platform",
+    "format",
+    "revision",
+    "final_text",
+    "media",
+    "scheduled_for",
+    "approvals",
+    "checks",
+    "rollback"
+  ],
+  "properties": {
+    "asset_id": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "platform-YYYYMMDD-slug; never reused"
+    },
+    "platform": {
+      "enum": ["telegram", "tiktok", "youtube", "threads"]
+    },
+    "format": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "A format key under this platform in data/platform-specs.json"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8,}$",
+      "description": "The operator's hash of final_text plus media refs; at least 8 hex characters"
+    },
+    "final_text": {
+      "type": "string"
+    },
+    "media": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "alt"],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "alt": {
+            "type": "string",
+            "description": "Alt text, or the literal string NONE"
+          }
+        }
+      }
+    },
+    "scheduled_for": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "approvals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["account_id", "permalink", "channel", "words", "at", "revision"],
+      "properties": {
+        "account_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "permalink": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "channel": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "words": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "at": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["limits", "voice"],
+      "properties": {
+        "limits": {
+          "type": "array",
+          "minItems": 1,
+          "description": "One record per cap checked, so a multi-cap asset records every run",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "exit", "ran_at"],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "\\S",
+                "description": "A limit key resolvable through tools.specs.limit"
+              },
+              "exit": {
+                "enum": [0, 1, 2]
+              },
+              "ran_at": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            }
+          }
+        },
+        "voice": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "ran_at"],
+          "properties": {
+            "status": {
+              "enum": ["pass", "fail", "manual"]
+            },
+            "ran_at": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          }
+        }
+      }
+    },
+    "rollback": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "One line the next person can act on"
+    }
+  }
+}

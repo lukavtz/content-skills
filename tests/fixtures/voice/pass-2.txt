@@ -1,0 +1,6 @@
+The checkout rebuild cost ten weeks and one bad Friday.
+We shipped the patch without a rollback plan and nobody noticed.
+
+Then the refunds arrived.
+We fixed the queue in nine days.
+The revenue came back by June.

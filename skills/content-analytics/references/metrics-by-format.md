@@ -140,3 +140,35 @@ One row per post, filled at the read. Columns are the panel's names, not re-deri
 | source | For You / following / search | browse / search / suggested | Shorts feed / search | For You / Following | feed / Added / forwards |
 
 A blank cell is a fact about the platform, not a missing measurement. Do not fill it by inference.
+
+## Machine-readable intake
+
+`tools/read_week.py` reads the export, joins it to the queue, and applies the gates before the
+diagnosis starts. The contract is `data/metrics.schema.json`; the JSON is one account's closed week.
+
+```json
+{"assets": [
+  {"asset_id": "tiktok-20261207-too-young", "platform": "tiktok", "format": "video",
+   "published_at": "2026-12-07T12:00:00+00:00", "age_hours": 30, "views": 1200,
+   "completion_rate": 0.31}
+]}
+```
+
+- Required: `asset_id`, `platform`, `format`, `published_at`, `age_hours`, `views`. `asset_id` is
+  the queue entry's id, the field that was never joined before; `published_at` is ISO 8601 and
+  drives the sort.
+- Every other field is a metric under the panel's own name, kept verbatim. The tool does not
+  rename, divide, or re-derive it.
+- `platform` must be one of the four pack platforms and `format` must exist under it in
+  `data/platform-specs.json`; anything else exits 2 rather than guessing.
+- Flags are gates, not diagnoses, applied in order: `TOO_YOUNG` (<48 h), `LOW_SAMPLE` (<100 views),
+  `NO_BASELINE` (no baseline row with the same platform and format), else `READY`.
+- `--baseline baseline.json` is the same document shape, one account's prior posts. Without it,
+  every asset that passes the first two gates is `NO_BASELINE`. The account is the file: the
+  export does not mix accounts.
+- `--json` prints the rows in the same order for an agent; the table and the JSON are sorted by
+  `(published_at, asset_id)`, so the same input is byte-identical.
+
+The tool never chooses a tree leaf. It hands the operator one row per asset with the gate that
+stopped it; the diagnosis starts from the rows marked `READY`.
+
