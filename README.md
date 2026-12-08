@@ -23,7 +23,8 @@ as one bundle together with the evidence base (`docs/research/`), the constraint
 (`data/platform-specs.json`, `tools/`) and the sibling skills they cite. Every reference resolves.
 
 ```sh
-/plugin install content-skills --marketplace lukavtz/content-skills
+/plugin marketplace add lukavtz/content-skills
+/plugin install content-skills@content-skills
 ```
 
 **One skill copied out.** Copying a single `skills/<name>/` into `~/.claude/skills/` still gives you
@@ -143,7 +144,8 @@ MIT licensed.
 работают.
 
 ```sh
-/plugin install content-skills --marketplace lukavtz/content-skills
+/plugin marketplace add lukavtz/content-skills
+/plugin install content-skills@content-skills
 ```
 
 **Один навык, скопированный отдельно.** Если скопировать `skills/<name>/` в `~/.claude/skills/`,
