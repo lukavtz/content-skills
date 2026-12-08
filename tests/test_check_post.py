@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.check_post import Violation, check
+from tools.check_post import DEFAULT_KEY, Violation, check
 from tools.specs import SpecError, load
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -165,16 +165,17 @@ def shipped():
     ],
 )
 def test_shipped_limits_accept_at_limit_and_reject_one_over(platform, fmt, key, maximum):
+    # key=key checks exactly the record named in the table, so a scope holding
+    # both a 100-char title and a 5,000-char description is not ambiguous here
     specs_data = shipped()
-    at_limit = [v for v in check(specs_data, platform, fmt, "x" * maximum)
-                if v.limit_key == key]
+    at_limit = check(specs_data, platform, fmt, "x" * maximum, key=key)
     assert at_limit == [], (platform, fmt, key, at_limit)
 
-    violations = check(specs_data, platform, fmt, "x" * (maximum + 1))
-    mine = [v for v in violations if v.limit_key == key]
-    assert len(mine) == 1, (platform, fmt, key, violations)
-    assert mine[0].actual == maximum + 1
-    assert mine[0].maximum == maximum
+    violations = check(specs_data, platform, fmt, "x" * (maximum + 1), key=key)
+    assert len(violations) == 1, (platform, fmt, key, violations)
+    assert violations[0].limit_key == key
+    assert violations[0].actual == maximum + 1
+    assert violations[0].maximum == maximum
 
 
 # --- a long-form YouTube title is a checked limit ---
@@ -182,25 +183,85 @@ def test_shipped_limits_accept_at_limit_and_reject_one_over(platform, fmt, key, 
 
 def test_shipped_long_form_title_caps_at_100():
     specs_data = shipped()
-    assert check(specs_data, "youtube", "long", "x" * 100) == []
-    violations = check(specs_data, "youtube", "long", "x" * 101)
+    assert check(specs_data, "youtube", "long", "x" * 100, key="title") == []
+    violations = check(specs_data, "youtube", "long", "x" * 101, key="title")
     assert [(v.limit_key, v.actual, v.maximum) for v in violations] == [
         ("title", 101, 100)
     ]
 
 
-def test_long_form_title_cli_exits_1_over_100(tmp_path):
+def test_long_form_title_cli_needs_key_title(tmp_path):
     title = tmp_path / "title.txt"
     title.write_text("x" * 101, encoding="utf-8")
-    over = run_cli("--platform", "youtube", "--format", "long", "--text-file", str(title))
+    over = run_cli(
+        "--platform", "youtube", "--format", "long", "--key", "title",
+        "--text-file", str(title),
+    )
     assert over.returncode == 1
-    assert b"title" in over.stdout
+    assert b"title: 101 characters exceeds 100" in over.stdout
 
     title.write_text("x" * 100, encoding="utf-8")
     at_limit = run_cli(
-        "--platform", "youtube", "--format", "long", "--text-file", str(title)
+        "--platform", "youtube", "--format", "long", "--key", "title",
+        "--text-file", str(title),
     )
     assert at_limit.returncode == 0
+
+
+def test_long_form_description_is_the_default_key(tmp_path):
+    # the documented call: a long-form description is not measured against the title cap
+    description = tmp_path / "description.txt"
+    description.write_text("x" * 3000, encoding="utf-8")
+    result = run_cli(
+        "--platform", "youtube", "--format", "long", "--text-file", str(description)
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert b"ok: youtube/long description within limits" in result.stdout
+
+    over = tmp_path / "over.txt"
+    over.write_text("x" * 5001, encoding="utf-8")
+    result = run_cli("--platform", "youtube", "--format", "long", "--text-file", str(over))
+    assert result.returncode == 1
+    assert result.stdout.strip() == b"description: 5001 characters exceeds 5000"
+
+
+def test_default_key_follows_the_format(tmp_path):
+    title = tmp_path / "title.txt"
+    title.write_text("x" * 101, encoding="utf-8")
+    result = run_cli(
+        "--platform", "youtube", "--format", "short", "--text-file", str(title)
+    )
+    assert result.returncode == 1
+    assert result.stdout.strip() == b"title: 101 characters exceeds 100"
+
+
+def test_unknown_key_exits_2_naming_it(tmp_path):
+    text_file = tmp_path / "draft.txt"
+    text_file.write_text("x", encoding="utf-8")
+    result = run_cli(
+        "--platform", "youtube", "--format", "long", "--key", "nope",
+        "--text-file", str(text_file),
+    )
+    assert result.returncode == 2
+    assert b"nope" in result.stderr
+    assert b"Traceback" not in result.stderr
+
+
+def test_check_without_key_applies_every_limit_in_scope():
+    # the merge survives: a caller asking "too long for any cap here" sees both
+    specs_data = shipped()
+    assert [v.limit_key for v in check(specs_data, "youtube", "long", "x" * 101)] == [
+        "title"
+    ]
+    assert [
+        v.limit_key for v in check(specs_data, "youtube", "long", "x" * 5001)
+    ] == ["description", "title"]
+
+
+def test_every_default_key_exists_in_the_shipped_data():
+    specs_data = shipped()
+    for (platform, fmt), key in DEFAULT_KEY.items():
+        assert check(specs_data, platform, fmt, "", key=key) == [], (platform, fmt, key)
 
 
 def test_short_format_has_no_description_limit():
@@ -273,16 +334,19 @@ def test_unknown_counting_value_fails_shape_validation(tmp_path):
 def test_shipped_tiktok_hashtags_exit_1_over_five(tmp_path):
     caption = tmp_path / "caption.txt"
     caption.write_text(" ".join(f"#tag{i}" for i in range(5)), encoding="utf-8")
-    assert (
-        run_cli("--platform", "tiktok", "--format", "video", "--text-file", str(caption))
-        .returncode
-        == 0
+    at_limit = run_cli(
+        "--platform", "tiktok", "--format", "video", "--key", "hashtags",
+        "--text-file", str(caption),
     )
+    assert at_limit.returncode == 0
 
     caption.write_text(" ".join(f"#tag{i}" for i in range(6)), encoding="utf-8")
-    over = run_cli("--platform", "tiktok", "--format", "video", "--text-file", str(caption))
+    over = run_cli(
+        "--platform", "tiktok", "--format", "video", "--key", "hashtags",
+        "--text-file", str(caption),
+    )
     assert over.returncode == 1
-    assert b"hashtags" in over.stdout
+    assert over.stdout.strip() == b"hashtags: 6 hashtags exceeds 5"
 
 
 def test_hashtag_count_skips_glued_marks():

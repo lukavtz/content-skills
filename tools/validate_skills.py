@@ -82,6 +82,10 @@ BACKTICK = re.compile(r"`([^`\n]+)`")
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 # The pack also cites repo paths as bare prose, with no backticks to bound them.
 BARE_REF = re.compile(r"(?<![\w/.\-])(?:docs|references)/[^\s`),;]+")
+# A backticked token is only a path candidate when it looks like one. ``telegram/caption``
+# names a platform/format pair, not a file, and must not be reported as a dangling reference.
+PATH_PREFIXES = ("docs/", "references/", "./", "../")
+PATH_SUFFIXES = (".md", ".json", ".py", ".txt", ".sh", ".yml", ".yaml", ".toml")
 
 
 @dataclass(frozen=True)
@@ -146,6 +150,9 @@ def _references(body: str) -> list[str]:
         if any(ch in token for ch in ("<", ">", "*", "?", " ")):
             continue
         if "/" not in token and not token.startswith("."):
+            continue
+        absolute = re.match(r"^[A-Za-z]:[\\/]", token) is not None
+        if not absolute and not token.startswith(PATH_PREFIXES) and not token.endswith(PATH_SUFFIXES):
             continue
         found.append(token)
     return list(dict.fromkeys(found))

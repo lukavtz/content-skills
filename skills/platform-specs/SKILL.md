@@ -52,14 +52,19 @@ Run from the repo root with the draft saved as UTF-8 text:
 python tools/check_post.py --platform telegram --format caption --text-file draft.txt
 ```
 
-`--platform` is required. `--format` is optional and adds that format's caps. `--text-file` is
-required. `--specs` points at a different data file; the default is the repo's
-`data/platform-specs.json`, resolved from the tool's own location, so the working directory does not
-change which numbers are used. `--json` swaps the human line for a machine-readable payload.
+`--platform` is required. `--format` is optional and scopes the run to that format's own key.
+`--key` picks the limit to check; without it the format's key is used (`youtube/long` →
+`description`, `youtube/short` → `title`, `tiktok/video` → `caption`, `tiktok/carousel` → `title`,
+`telegram/caption` → `caption`, `telegram/post` → `post_text`, `threads/post` → `post_text`), and a
+format with no entry checks every text limit in scope. `--text-file` is required. `--specs` points at
+a different data file; the default is the repo's `data/platform-specs.json`, resolved from the tool's
+own location, so the working directory does not change which numbers are used. The resolved path is
+printed on every run, so a verdict can be audited; a `--specs` file outside the repository needs
+`--allow-custom-specs`. `--json` swaps the human line for a machine-readable payload.
 
 | Exit | Meaning | What the caller does |
 |---|---|---|
-| 0 | every recorded character limit for the scope is met | continue; do not read it as quality |
+| 0 | every checked limit for the scope is met | continue; do not read it as quality |
 | 1 | at least one violation; each one printed as `key: actual characters exceeds maximum` | cut or re-scope the draft, then re-run |
 | 2 | usage error, unreadable file, or unknown platform, format or limit set | fix the call or the data file; never treat as pass |
 
@@ -67,16 +72,18 @@ A violation is a frozen record with four fields: `limit_key`, `actual`, `maximum
 CLI prints `message`; `--json` prints `limit_key`, `actual`, `maximum` and `message` under
 `violations`, alongside the `platform` and `format` that were asked for.
 
-Format limits are merged onto the platform limits, not substituted for them: every character limit
-of the platform stays in play and a format-level entry replaces a same-named platform entry or adds a
-new key. `--format caption` on Telegram therefore enforces both the 1,024-character caption cap and
-the platform's 4,096-character `post_text` cap. A limit whose unit is not `characters` is stored but
-never evaluated against text: `seconds`, `bytes` and `count` records are outside this check.
+Format limits are merged onto the platform limits, not substituted for them: a same-named key
+replaces the platform entry, a new key adds a second cap. `check()` with no key applies that whole
+merged scope, which answers "is this text too long for any cap here". The CLI narrows it to one key
+so a normal run is not surprising: `--format long` on YouTube measures the description, and a
+long-form title needs `--key title` (or `--format short`). A limit whose unit is not `characters` is
+stored but not evaluated as text length: `count` keys are counted (`hashtags` only; any other `count`
+key exits 2) and `seconds` and `bytes` records are outside this check.
 
 Fail-closed rules, all exit 2:
 
 - unknown platform, unknown format;
-- a scope that resolves to no character limit at all (`no character limits defined`);
+- a scope that resolves to no text limit at all (`no text limits defined`);
 - a specs file that is missing, unreadable, invalid JSON, or the wrong shape;
 - a text file that is missing or not decodable as UTF-8.
 
@@ -191,7 +198,7 @@ python tools/check_post.py --platform telegram --format caption --text-file draf
 |---|---|---|
 | exit 2, `unknown platform` | typo, or the platform is not in the data file | use a key the file defines; add the platform only with sourced limits |
 | exit 2, `unknown format` | the format name is not under that platform's `formats` | list the platform's formats in the data file; do not guess one |
-| exit 2, `no character limits defined` | the scope holds only `seconds`, `bytes` or `count` records | drop `--format`, or record the character cap with its source |
+| exit 2, `no text limits defined` | the scope holds only `seconds` or `bytes` records | drop `--format`, or record the text cap with its source |
 | exit 2, `cannot read text file` | wrong path or wrong working directory | run from the repo root and pass a path that exists there |
 | exit 0, but the app rejects the draft | a stricter artifact cap exists, or the platform counts bytes | record the tighter cap as its own sourced record, with the unit the platform uses |
 | a text post passes, but the media caption is cut | the wrong scope was checked | re-run with `--format caption` or the platform's equivalent |

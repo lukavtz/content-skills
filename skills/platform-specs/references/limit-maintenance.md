@@ -23,7 +23,9 @@ is how a number and its test drift apart.
 6. **Run the data validator.** `python tools/validate_specs.py` must exit 0. Then add a test to
    `tests/test_check_post.py` (repo root) with literal numbers: a draft exactly at the new value passes, one
    character over fails naming that `limit_key`. If the record is format-scoped, assert the format
-   run applies it and that it overrides a same-named platform record.
+   run applies it and that it overrides a same-named platform record. A new format also needs a
+   `DEFAULT_KEY` entry in `tools/check_post.py` naming the key it is named for; without one the CLI
+   falls back to checking every key in scope, which fails a long description against a title cap.
 7. **Run the suite** from the repo root: `uv run --with pyyaml --with pytest python -m pytest -q tests/`.
 
 Change a limit's value only together with its test. A test left at the old number is a second,
@@ -31,8 +33,8 @@ quieter source of truth.
 
 ## What this does not check
 
-A green run means "under every recorded character cap". Read the list before treating it as a
-release signal.
+A green run means "under the cap it checked" — the key the format is named for, or every key in scope
+when the format has no entry. Read the list before treating it as a release signal.
 
 - **Meaning.** Claims, logic, promises, sourcing, whether the post is worth reading.
 - **Tone and voice.** `brand-voice` owns that; a clean run says nothing about how the draft sounds.

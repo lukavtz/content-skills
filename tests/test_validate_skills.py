@@ -354,3 +354,16 @@ def test_bare_ref_is_not_reported_twice(tmp_path: Path) -> None:
     skill_dir = make_skill(tmp_path, "bare-dedup", text_body=text)
     finding = only(findings_for(skill_dir), "DANGLING_REF")
     assert "docs/research/missing.md" in finding.message
+
+
+def test_platform_format_pair_is_not_a_reference(tmp_path: Path) -> None:
+    """`telegram/caption` names a scope, not a file."""
+    text = body(extra=("Check `telegram/caption` and `youtube/long` before publishing.",))
+    skill_dir = make_skill(tmp_path, "scope-pair", text_body=text)
+    assert findings_for(skill_dir) == []
+
+
+def test_backticked_file_path_is_still_a_reference(tmp_path: Path) -> None:
+    text = body(extra=("Read `references/missing.md` first.",))
+    skill_dir = make_skill(tmp_path, "still-checked", text_body=text)
+    assert only(findings_for(skill_dir), "DANGLING_REF").path.endswith("still-checked/SKILL.md")

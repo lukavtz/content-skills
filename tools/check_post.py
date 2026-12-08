@@ -4,14 +4,16 @@ Each limit record states how it is counted: ``counting`` (``codepoints`` by
 default, or ``utf16``/``utf8`` for APIs that count that way), and ``count``
 limits count occurrences (hashtags). A count key with no implementation, a
 missing limit, or a limit with no matching unit never passes silently.
+A format run checks the key the format is named for (``DEFAULT_KEY``); ``--key``
+picks another, and a format with no entry checks every key in scope.
 The resolved specs path is printed on every run; ``--specs`` outside the
 repository needs ``--allow-custom-specs``.
 Deterministic: same specs and text produce the same bytes, no network, no clock.
 
 Usage::
 
-    python tools/check_post.py --platform telegram [--format F] --text-file PATH \
-        [--specs PATH [--allow-custom-specs]] [--json]
+    python tools/check_post.py --platform telegram [--format F] [--key K] \
+        --text-file PATH [--specs PATH [--allow-custom-specs]] [--json]
 
 Exit 0 = within limits, 1 = violations, 2 = usage error or unknown platform,
 format, or limit key.
@@ -40,6 +42,19 @@ _COUNTERS = {
 }
 
 _HASHTAG = re.compile(r"(?<![\w#])#\w+")
+
+# The key a format is named for. A format run checks only that key unless --key
+# overrides it: a long-form description is not a 100-character title, and checking
+# the whole merged scope would fail it on the title cap.
+DEFAULT_KEY = {
+    ("youtube", "long"): "description",
+    ("youtube", "short"): "title",
+    ("tiktok", "video"): "caption",
+    ("tiktok", "carousel"): "title",
+    ("telegram", "caption"): "caption",
+    ("telegram", "post"): "post_text",
+    ("threads", "post"): "post_text",
+}
 
 
 @dataclass(frozen=True)
@@ -78,15 +93,26 @@ def _text_limits(specs: dict, platform: str, fmt: str | None) -> dict[str, dict]
     return merged
 
 
-def check(specs: dict, platform: str, fmt: str | None, text: str) -> list[Violation]:
-    """Return every text-limit violation for ``text``; empty list means pass."""
+def check(
+    specs: dict, platform: str, fmt: str | None, text: str, key: str | None = None
+) -> list[Violation]:
+    """Return every text-limit violation for ``text``; empty list means pass.
+
+    With ``key``, only that limit is checked; it must exist in the resolved
+    scope, else :class:`UnknownLimit` (a typo never passes).
+    """
     where = f"{platform}/{fmt}" if fmt else platform
+    limits = _text_limits(specs, platform, fmt)
+    if key is not None:
+        if key not in limits:
+            raise UnknownLimit(key, f"unknown limit {key!r} for {where}")
+        limits = {key: limits[key]}
     violations = []
-    for key, body in sorted(_text_limits(specs, platform, fmt).items()):
+    for limit_key, body in sorted(limits.items()):
         if body.get("unit", "characters") == "count":
-            if key != "hashtags":
+            if limit_key != "hashtags":
                 raise UnknownLimit(
-                    key, f"count limit {key!r} for {where} has no implementation"
+                    limit_key, f"count limit {limit_key!r} for {where} has no implementation"
                 )
             actual, noun = len(_HASHTAG.findall(text)), "hashtags"
         else:
@@ -94,17 +120,18 @@ def check(specs: dict, platform: str, fmt: str | None, text: str) -> list[Violat
             counter = _COUNTERS.get(counting)
             if counter is None:
                 raise UnknownLimit(
-                    key, f"limit {key!r} for {where} has unknown counting {counting!r}"
+                    limit_key,
+                    f"limit {limit_key!r} for {where} has unknown counting {counting!r}",
                 )
             actual, noun = counter(text), "characters"
         maximum = body["value"]
         if actual > maximum:
             violations.append(
                 Violation(
-                    limit_key=key,
+                    limit_key=limit_key,
                     actual=actual,
                     maximum=maximum,
-                    message=f"{key}: {actual} {noun} exceeds {maximum}",
+                    message=f"{limit_key}: {actual} {noun} exceeds {maximum}",
                 )
             )
     return violations
@@ -124,6 +151,11 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--platform", required=True)
     parser.add_argument("--format", default=None)
     parser.add_argument("--text-file", required=True, type=Path)
+    parser.add_argument(
+        "--key",
+        default=None,
+        help="check only this limit key (default: the key the format is named for)",
+    )
     parser.add_argument("--specs", default=None, type=Path)
     parser.add_argument(
         "--allow-custom-specs",
@@ -145,10 +177,13 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
     print(f"specs: {resolved}", file=sys.stderr)
+    key = args.key
+    if key is None:
+        key = DEFAULT_KEY.get((args.platform, args.format))
     try:
         text = _read_draft(args.text_file)
         specs = load(args.specs)
-        violations = check(specs, args.platform, args.format, text)
+        violations = check(specs, args.platform, args.format, text, key)
     except (OSError, UnicodeDecodeError) as exc:
         print(f"error: cannot read text file {args.text_file}: {exc}", file=sys.stderr)
         return 2
@@ -176,7 +211,8 @@ def main(argv: list[str] | None = None) -> int:
             print(violation.message)
     else:
         target = args.platform if args.format is None else f"{args.platform}/{args.format}"
-        print(f"ok: {target} within limits")
+        checked = f"{target} {key}" if key else target
+        print(f"ok: {checked} within limits")
 
     return 1 if violations else 0
 
