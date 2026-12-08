@@ -60,7 +60,7 @@ checks:
       exit: 0
       ran_at: "2026-12-07 18:30 MSK"
   voice:
-    status: pass
+    status: manual
     ran_at: "2026-12-07 18:31 MSK"
 rollback: Delete the post and say so in the pinned message.
 ```
@@ -86,7 +86,9 @@ rollback: Delete the post and say so in the pinned message.
 - **`checks.limits`** — a list, one record per cap checked, so a multi-cap asset records every
   run. `key` must resolve through `tools.specs.limit`; `exit` is the checker's code (`0`, `1`, or
   `2`), not a summary. Re-run after every edit.
-- **`checks.voice`** — `status` is `pass`, `fail`, or `manual`. Neither report waives the other.
+- **`checks.voice`** — `status` records what `tools/check_voice.py` did: exit 1 → `fail`; exit 0
+  with any `manual:` line → `manual`; exit 0 with no `manual:` line → `pass`. A `pass` therefore
+  requires an exit-0 run whose output has no manual checks. Neither report waives the other.
 - **`rollback`** — one line the next person can act on at 2 a.m.: what comes down, who decides,
   how the audience is told. "Owner will handle it" is not one.
 

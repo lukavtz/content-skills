@@ -30,10 +30,14 @@ from tools.specs import UnknownLimit, limit, load
 
 ROOT = Path(__file__).resolve().parents[1]
 CHECK = ROOT / "tools" / "check_queue.py"
+CHECK_VOICE = ROOT / "tools" / "check_voice.py"
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "queue"
 SCHEMA = ROOT / "data" / "queue-entry.schema.json"
 WEEKLY = ROOT / "skills" / "content-operator" / "references" / "weekly-loop.md"
 PUBLISHING = ROOT / "skills" / "publishing-ops" / "SKILL.md"
+QUEUE_ENTRY = ROOT / "skills" / "publishing-ops" / "references" / "queue-entry.md"
+VOICE_PROFILE = ROOT / "tests" / "fixtures" / "voice" / "profile.md"
+VOICE_DRAFT = ROOT / "tests" / "fixtures" / "voice" / "pass-1.txt"
 
 jsonschema = pytest.importorskip("jsonschema")
 
@@ -282,8 +286,44 @@ def _canonical_block(path: Path) -> str:
     return matches[0]
 
 
+def _filled_example(path: Path) -> dict:
+    blocks = re.findall(r"```yaml\r?\n(.*?)```", path.read_text(encoding="utf-8"), re.S)
+    matches = [
+        block
+        for block in blocks
+        if block.startswith("asset_id: telegram-20261208-caption-move")
+    ]
+    assert len(matches) == 1, f"{path} has {len(matches)} filled queue-entry examples"
+    return yaml.safe_load(matches[0])
+
+
 def test_prose_files_show_the_same_schema() -> None:
     assert _canonical_block(WEEKLY) == _canonical_block(PUBLISHING)
+
+
+def test_queue_entry_example_records_the_tool_s_manual_status() -> None:
+    # The schema accepts ``status: pass`` even when the profile still prints manual
+    # checks, so the rule is pinned to the example and the tool's actual output.
+    entry = _filled_example(QUEUE_ENTRY)
+    assert entry["checks"]["voice"]["status"] == "manual"
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(CHECK_VOICE),
+            "--profile",
+            str(VOICE_PROFILE),
+            "--text-file",
+            str(VOICE_DRAFT),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "manual: C5, C6" in result.stdout.splitlines()
 
 
 def test_prose_files_state_the_same_revision_rule() -> None:

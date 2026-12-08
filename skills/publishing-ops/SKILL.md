@@ -63,8 +63,9 @@ is a secondary summary, so verify it before relying on it
 answer on the card, refuse an ad from a channel that has not answered.
 
 **2. Voice check.** Run `python tools/check_voice.py --profile voice.md --text-file draft.txt`; that
-output is the voice report, not a hand-run rubric. Exit 1 names the failed check; exit 2 is never a
-pass. Neither report waives the other; if they disagree about the same text, the constraint check wins.
+output is the voice report, not a hand-run rubric. Record it exactly: exit 1 → `fail`; exit 0 with
+any `manual:` line → `manual`; exit 0 with no `manual:` line → `pass`. Exit 2 is never a pass.
+Neither report waives the other; if they disagree about the same text, the constraint check wins.
 
 **3. The approval card.** Assemble the card in `references/approval-card.md` and show it whole: the
 final text as it will publish, the platform, the format key, the limit verdict, the media, the time,

@@ -15,7 +15,9 @@ Optimized for one outcome: more qualified views, followers, saves, shares per ho
 skills/<name>/SKILL.md        the pack (14 skills, one dir each)
 skills/<name>/references/*.md disclosed reference, reached from SKILL.md
 data/platform-specs.json      hard platform limits, every value with a source URL
-tools/                        deterministic validators (python 3.13, stdlib except optional PyYAML in validate_skills.py, which exits 3 when it is absent)
+data/*.schema.json            platform-specs, voice-profile, queue-entry, metrics schemas
+tools/                        8 deterministic tools, specs loader included (index: README.md#checks)
+assets/readme/                generated hero, gate diagram, social card
 tests/                        pytest, covers every tool behaviour
 docs/SPEC.md                  what the pack must deliver (SDD acceptance criteria)
 docs/research/*.md            evidence base, cited; skills cite it, never restate it
@@ -75,14 +77,16 @@ python tools/check_post.py --platform telegram --text-file draft.txt
 ## Структура
 
 ```
-skills/<name>/SKILL.md        the pack (14 skills, one dir each)
-skills/<name>/references/*.md disclosed reference, reached from SKILL.md
-data/platform-specs.json      hard platform limits, every value with a source URL
-tools/                        deterministic validators (python 3.13, stdlib except optional PyYAML in validate_skills.py, which exits 3 when it is absent)
-tests/                        pytest, covers every tool behaviour
-docs/SPEC.md                  what the pack must deliver (SDD acceptance criteria)
-docs/research/*.md            evidence base, cited; skills cite it, never restate it
-raw/                          cloned upstream corpora (gitignored, see data/upstream-sources.json)
+skills/<name>/SKILL.md        пак (14 навыков, по одной директории)
+skills/<name>/references/*.md раскрываемый справочник, доступен из SKILL.md
+data/platform-specs.json      жёсткие лимиты платформ, у каждого значения URL источника
+data/*.schema.json            схемы platform-specs, voice-profile, queue-entry, metrics
+tools/                        8 детерминированных инструментов, включая specs-загрузчик (индекс: README.md#checks)
+assets/readme/                сгенерированные hero, схема gate, социальная карточка
+tests/                        pytest, покрывает поведение каждого инструмента
+docs/SPEC.md                  что пак должен поставлять (критерии приёмки SDD)
+docs/research/*.md            доказательная база с цитатами; навыки цитируют, не пересказывают
+raw/                          склонированные корпуса (в gitignore, см. data/upstream-sources.json)
 ```
 
 ## Не подлежит обсуждению
