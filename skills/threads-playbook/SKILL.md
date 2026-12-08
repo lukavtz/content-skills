@@ -48,7 +48,7 @@ opening line alone: `hook-engine` writes it, and this skill decides what the lin
 | the chosen claim, and what it cost | `content-operator` stage 2 | no claim, no post; a summary of activity is not a claim |
 | `voice.md` | `brand-voice` | run it first; sentence ceiling and banned patterns apply |
 | the audience's own words, at least five verbatim lines | `audience-research` language bank | without them the "specific question" shape is a guess |
-| draft and limits check | `platform-specs`, `tools/check_post.py` | run before approval; the Threads records count UTF-8 bytes, so emoji cost more than their code-point count |
+| draft and limits check | `platform-specs`, `tools/check_post.py` | run before approval; the checker counts characters to match the app, the API counts UTF-8 bytes, so keep margin |
 | approval to publish | `publishing-ops` | never publish from this skill |
 
 ## The atomic unit
@@ -86,8 +86,9 @@ character count, and the circulating sub-200-character rule is unsourced advice 
 measurement (docs/research/threads.md#4-format-that-performs). Write until the statement becomes
 answerable, then stop; padding toward 500 adds words that compete with the reader's reply. Long
 form is a different artifact — a 10,000-character text attachment, not the post body
-(docs/research/threads.md#2-concrete-limits). If a draft is checked through the API, remember
-emoji count as UTF-8 bytes against the 500, and the checker's `counting` field honours that (same section).
+(docs/research/threads.md#2-concrete-limits). The checker counts characters to match the app; the
+Threads API counts UTF-8 bytes, so a non-Latin or emoji-heavy post can be rejected by the API while
+passing here — keep margin (same section).
 
 ### The link finding, stated exactly
 

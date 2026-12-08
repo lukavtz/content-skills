@@ -31,7 +31,7 @@ raw/                          cloned upstream corpora (gitignored, see raw/SOURC
    claims are deleted, not softened.
 3. **No template bait.** No "10 hooks that always go viral". Hooks are derived from the content's
    own strongest element (see `skills/hook-engine/`).
-4. **Progressive disclosure.** SKILL.md ≤200 lines. Anything branch-specific moves to
+4. **Progressive disclosure.** Body after frontmatter ≤200 lines. Anything branch-specific moves to
    `references/` and is named in one line from the body.
 5. **Deterministic over advice.** A rule the agent can violate silently must become a check in
    `tools/` with a test in `tests/`.
@@ -95,7 +95,7 @@ raw/                          cloned upstream corpora (gitignored, see raw/SOURC
    `docs/research/`. Неподкреплённые утверждения удаляются, а не смягчаются.
 3. **Без приманок-шаблонов.** Никаких «10 хуков, которые всегда вирусятся». Хуки выводятся из
    самого сильного элемента контента (см. `skills/hook-engine/`).
-4. **Прогрессивное раскрытие.** SKILL.md ≤200 строк. Всё ветко-специфичное переезжает в
+4. **Прогрессивное раскрытие.** Тело после frontmatter ≤200 строк. Всё ветко-специфичное переезжает в
    `references/` и упоминается одной строкой из тела.
 5. **Детерминизм важнее советов.** Правило, которое агент может тихо нарушить, должно стать
    проверкой в `tools/` с тестом в `tests/`.

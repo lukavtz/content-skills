@@ -71,7 +71,7 @@ PUBLISH AT  2026-12-08 09:00 MSK   (14h from now)
 --- END TEXT ---
 
 LIMITS      telegram/caption checked 2026-12-07 19:00
-            caption = 270/1024 characters  → within
+            caption = 269/1024 characters  → within
 VOICE       pass against voice.md (updated 2026-12-03)
 MEDIA       1. media/2026-12-08-move.png  alt: "Два кадра рядом: подпись до и после"
 CHANGED     since you last saw this (2026-12-07 18:30, before the check):
