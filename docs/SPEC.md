@@ -4,7 +4,7 @@
 
 </div>
 
-# SPEC — content-skills v1
+# SPEC — content-skills v1.1
 
 ## Problem
 
@@ -36,6 +36,19 @@ adapt per platform → check constraints → human approval → publish → read
 | 12 | `content-analytics` | read the numbers, diagnose, decide | diagnosis + next experiment |
 | 13 | `publishing-ops` | human-gated approval, scheduling, hygiene | approved queue entry |
 | 14 | `platform-specs` | hard limits + `tools/check_post.py` | pass/fail on a draft |
+
+## Executable layer (v1.1)
+
+Five tools turn the prose checks into deterministic gates. `tools/specs.py` is their shared
+loader; `validate_specs.py` and `validate_skills.py` continue to enforce the pack itself.
+
+| Tool | Input | Output | Exit |
+|---|---|---|---|
+| `tools/check_post.py` | `--text-file`, `--duration SECONDS`, `--media-manifest PATH`, `--all` | findings per limit; `--json` | 0 within, 1 violations, 2 unknown platform/format/key or missing duration/media record |
+| `tools/check_voice.py` | `--profile voice.md --text-file draft.txt` | findings for C1-C4, C7, C9, C10; `manual: C5, C6`; `--json` | 0 all implemented checks pass, 1 any fail, 2 unreadable or schema-invalid profile |
+| `tools/check_queue.py` | `--entry entry.yaml` | findings with field paths; `--json` | 0 valid, 1 invalid, 2 unreadable or bad YAML |
+| `tools/read_week.py` | `--metrics week.json [--baseline baseline.json]` | one row per asset flagged `TOO_YOUNG`, `LOW_SAMPLE`, `NO_BASELINE` or `READY`; `--json` | 0 parsed and validated, 2 unreadable/invalid/unknown platform or format |
+| `tools/export_queue.py` | `--entry entry.yaml --out DIR` | one Markdown paste checklist per asset; `--json` | 0 written, 2 invalid entry, failed check, or unwritable output |
 
 ## Acceptance criteria
 
@@ -74,6 +87,24 @@ scanned over frontmatter and body, with a line-scoped negation guard so the poli
 resolving outside the repository is `DANGLING_REF`. An unimplemented `count` limit exits 2. Approval
 requires the approver's own account in a channel where non-approvers cannot post.
 
+**AC10 voice is executable.** `tools/check_voice.py` parses `voice.md` against
+`data/voice-profile.schema.json` and exits 0 when every implemented check passes, 1 when any
+fails, and 2 when the profile or draft cannot be read or the profile is invalid. C5 (opening move)
+and C6 (closing move) remain manual and are reported explicitly as `manual: C5, C6`, never as a
+silent pass.
+
+**AC11 one queue schema.** `data/queue-entry.schema.json` is the single canonical field set; both
+prose definitions (`skills/publishing-ops/references/queue-entry.md` and
+`skills/content-operator/references/weekly-loop.md`) show the same block. `tools/check_queue.py`
+exits 0 valid, 1 invalid, 2 unreadable or bad YAML, and `approvals.revision` must equal `revision`.
+
+**AC12 media fails closed.** `tools/check_post.py --duration` and `--media-manifest` exit 2 when
+the scope has no record for the requested dimension instead of passing, and `--all` reports every
+violation in scope, not only the first.
+
+**AC13 handoff refuses bad entries.** `tools/export_queue.py` exits 2 for an entry with a failed
+recorded check or a stale approval revision, and otherwise emits one paste checklist per asset.
+
 ## Out of scope (v1)
 
 Instagram/Facebook/LinkedIn/X skills (the `raw/` corpus covers them; the pack links out).
@@ -83,11 +114,11 @@ Bot development. Paid ads. Automated posting integrations.
 
 <div align="center">
 
-[English](#spec--content-skills-v1) · **Русский**
+[English](#spec--content-skills-v11) · **Русский**
 
 </div>
 
-# SPEC — content-skills v1
+# SPEC — content-skills v1.1
 
 <a name="русский"></a>
 
@@ -123,6 +154,19 @@ Bot development. Paid ads. Automated posting integrations.
 | 12 | `content-analytics` | прочитать цифры, поставить диагноз, решить | диагноз + следующий эксперимент |
 | 13 | `publishing-ops` | подтверждение человеком, расписание, гигиена | запись в одобренной очереди |
 | 14 | `platform-specs` | жёсткие лимиты + `tools/check_post.py` | pass/fail по черновику |
+
+## Исполняемый слой (v1.1)
+
+Пять инструментов превращают прозаические проверки в детерминированные гейты. `tools/specs.py` —
+их общий загрузчик; `validate_specs.py` и `validate_skills.py` продолжают проверять сам пак.
+
+| Инструмент | Вход | Выход | Код выхода |
+|---|---|---|---|
+| `tools/check_post.py` | `--text-file`, `--duration SECONDS`, `--media-manifest PATH`, `--all` | замечания по каждому лимиту; `--json` | 0 в пределах, 1 нарушения, 2 неизвестная платформа/формат/ключ или нет записи длительности/медиа |
+| `tools/check_voice.py` | `--profile voice.md --text-file draft.txt` | результаты C1-C4, C7, C9, C10; `manual: C5, C6`; `--json` | 0 все реализованные проверки проходят, 1 любая не прошла, 2 профиль не читается или не соответствует схеме |
+| `tools/check_queue.py` | `--entry entry.yaml` | замечания с путями полей; `--json` | 0 корректна, 1 невалидна, 2 не читается или плохой YAML |
+| `tools/read_week.py` | `--metrics week.json [--baseline baseline.json]` | одна строка на актив с флагом `TOO_YOUNG`, `LOW_SAMPLE`, `NO_BASELINE` или `READY`; `--json` | 0 разобрано и провалидировано, 2 не читается/невалидно/неизвестная платформа или формат |
+| `tools/export_queue.py` | `--entry entry.yaml --out DIR` | один Markdown чек-лист для вставки на актив; `--json` | 0 записан, 2 невалидная запись, проваленная проверка или недоступный вывод |
 
 ## Критерии приёмки
 
@@ -163,6 +207,26 @@ Bot development. Paid ads. Automated posting integrations.
 0. Ссылка, разрешающаяся за пределы репозитория, — это `DANGLING_REF`. Не реализованный лимит
 `count` даёт код 2. Подтверждение требует собственного аккаунта утверждающего в канале, где
 не-утверждающие не могут писать.
+
+**AC10 голос исполняем.** `tools/check_voice.py` разбирает `voice.md` по
+`data/voice-profile.schema.json` и выходит с кодом 0, когда проходят все реализованные проверки,
+1 — когда любая не прошла, 2 — когда профиль или черновик не читаются либо профиль невалиден.
+C5 (открывающий ход) и C6 (закрывающий ход) остаются ручными и явно сообщаются как
+`manual: C5, C6`, а не как молчаливый проход.
+
+**AC11 одна схема очереди.** `data/queue-entry.schema.json` — единственный канонический набор
+полей; оба прозаических определения (`skills/publishing-ops/references/queue-entry.md` и
+`skills/content-operator/references/weekly-loop.md`) показывают один и тот же блок.
+`tools/check_queue.py` выходит с кодом 0 при корректной записи, 1 при невалидной, 2 при
+нечитаемой или плохом YAML, и `approvals.revision` должен совпадать с `revision`.
+
+**AC12 медиа отказывают безопасно.** `tools/check_post.py --duration` и `--media-manifest`
+выходят с кодом 2, когда в области нет записи для запрошенного измерения, вместо прохода, а
+`--all` сообщает все нарушения в области, а не только первое.
+
+**AC13 передача отклоняет плохие записи.** `tools/export_queue.py` выходит с кодом 2 для записи
+с проваленной записанной проверкой или устаревшей ревизией подтверждения, иначе выдаёт один
+чек-лист для вставки на актив.
 
 ## Вне рамок (v1)
 

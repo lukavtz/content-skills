@@ -7,6 +7,7 @@ re-runs collection (which does not execute tests) and compares every stated coun
 
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import subprocess
@@ -16,6 +17,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
+SPECS = ROOT / "data" / "platform-specs.json"
 COLLECT = ["uv", "run", "python", "-m", "pytest", "--collect-only", "-q"]
 
 # "147 tests", "147 тестов", "147 теста" - the noun must follow the integer.
@@ -25,6 +27,12 @@ TOTAL = re.compile(r"(\d+)\s+tests?\s+collected", re.IGNORECASE)
 # With `addopts = "-q"` and an explicit `-q`, pytest runs at `-qq` and omits the
 # total, printing one "tests/test_foo.py: 12" line per file instead.
 PER_FILE = re.compile(r"^\S+\.py:\s*(\d+)$")
+# "25 recorded platform limits", "All 25 hard limits", "25 записанных лимитов".
+LIMIT_COUNT = re.compile(
+    r"\b(\d+)\s+(?:recorded\s+)?(?:platform|hard)\s+limits"
+    r"|\b(\d+)\s+(?:записанных|жёстких)\s+лимит\w*",
+    re.IGNORECASE,
+)
 
 
 def collected_total() -> tuple[int, str]:
@@ -68,4 +76,39 @@ def test_readme_test_count_matches_collected_total() -> None:
     assert not mismatched, (
         f"README.md states {mismatched} tests; pytest collected {total}.\n"
         f"raw output tail:\n{tail}"
+    )
+
+
+def leaf_limit_count() -> int:
+    """Count every limit record: platform-level plus each format under it."""
+    specs = json.loads(SPECS.read_text(encoding="utf-8"))
+    total = 0
+    for platform in specs["platforms"].values():
+        total += len(platform.get("limits", {}))
+        for fmt in platform.get("formats", {}).values():
+            total += len(fmt.get("limits", {}))
+    return total
+
+
+def test_every_tool_on_disk_is_mentioned_in_readme() -> None:
+    """A new tool must be named in README, or the repository tree lies."""
+    tools = sorted(path.name for path in (ROOT / "tools").glob("*.py"))
+    assert tools, "no tools/*.py on disk"
+
+    text = README.read_text(encoding="utf-8")
+    missing = [name for name in tools if f"tools/{name}" not in text]
+    assert not missing, f"README.md does not mention: {missing}"
+
+
+def test_readme_limit_count_matches_the_spec_file() -> None:
+    """README's stated hard-limit count must equal the records on disk."""
+    text = README.read_text(encoding="utf-8")
+    stated = {int(first or second) for first, second in LIMIT_COUNT.findall(text)}
+    if not stated:
+        pytest.skip("README.md states no hard-limit count")
+
+    actual = leaf_limit_count()
+    assert stated == {actual}, (
+        f"README.md states {sorted(stated)} limit records; "
+        f"{SPECS.relative_to(ROOT)} holds {actual}"
     )
